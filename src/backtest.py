@@ -89,9 +89,21 @@ def _run_new_cities(group: int, groups: int = 8) -> list[dict]:
     hidden = cities[group::groups]
     touches = frame["pickup"].isin(hidden).astype(int) + frame["delivery"].isin(hidden).astype(int)
     train, test = frame[touches == 0], frame[touches == 1]
+
+    model = StructuralModel(coordinates).fit(train)
+    from_neighbours = model.predict(test)
+    # Swap each hidden city's estimated effect for the average of the known cities.
+    effects = model.city_effects()
+    hidden_end = test["pickup"].where(test["pickup"].isin(hidden), test["delivery"])
+    at_average = from_neighbours - hidden_end.map(effects).to_numpy() + effects[np.setdiff1d(cities, hidden)].mean()
+    no_effects = StructuralModel(coordinates, city_spread=1e-5).fit(train).predict(test)
+
     rows = []
-    for label, spread in (("City effect ignored", 1e-5), ("City effect from neighbours", 0.022)):
-        predicted = StructuralModel(coordinates, city_spread=spread).fit(train).predict(test)
+    for label, predicted in (
+        ("No city effects at all", no_effects),
+        ("Hidden city priced at the average city", at_average),
+        ("Hidden city priced from neighbours", from_neighbours),
+    ):
         error = np.abs(np.exp(predicted - test["log_rate"]) - 1) * 100
         rows.append({"method": label, "group": group, "hidden_cities": ", ".join(sorted(hidden)), "loads": len(test), "mape": error.mean()})
     return rows

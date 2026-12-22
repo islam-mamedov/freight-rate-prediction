@@ -1,17 +1,25 @@
 method,group,hidden_cities,loads,mape
-City effect ignored,0,"Boston, Buffalo, Corpus Christi, Hartford, Madison, Oklahoma City, Raleigh, Washington",10158,2.6824
-City effect from neighbours,0,"Boston, Buffalo, Corpus Christi, Hartford, Madison, Oklahoma City, Raleigh, Washington",10158,1.3775
-City effect ignored,1,"Bakersfield, Dayton, Greensboro, Jacksonville, Louisville, Milwaukee, Savannah, Tulsa",10048,2.1028
-City effect from neighbours,1,"Bakersfield, Dayton, Greensboro, Jacksonville, Louisville, Milwaukee, Savannah, Tulsa",10048,1.3688
-City effect ignored,2,"Baltimore, Dallas, Grand Rapids, Montgomery, New Orleans, Providence, Salt Lake City, Tampa",7832,2.4606
-City effect from neighbours,2,"Baltimore, Dallas, Grand Rapids, Montgomery, New Orleans, Providence, Salt Lake City, Tampa",7832,1.4464
-City effect ignored,3,"Amarillo, Atlanta, Fort Wayne, Green Bay, Nashville, Philadelphia, Richmond, Tucson",13239,2.3846
-City effect from neighbours,3,"Amarillo, Atlanta, Fort Wayne, Green Bay, Nashville, Philadelphia, Richmond, Tucson",13239,1.405
-City effect ignored,4,"Albany, Charleston, Kansas City, Los Angeles, Lubbock, Shreveport, St. Louis, Syracuse",11539,2.6103
-City effect from neighbours,4,"Albany, Charleston, Kansas City, Los Angeles, Lubbock, Shreveport, St. Louis, Syracuse",11539,1.4345
-City effect ignored,5,"Baton Rouge, Birmingham, Detroit, Indianapolis, Little Rock, Memphis, Reno, San Antonio",9395,2.653
-City effect from neighbours,5,"Baton Rouge, Birmingham, Detroit, Indianapolis, Little Rock, Memphis, Reno, San Antonio",9395,1.4906
-City effect ignored,6,"Albuquerque, Cincinnati, Columbia, Fresno, Las Vegas, Phoenix, San Francisco, Toledo",10691,2.0748
-City effect from neighbours,6,"Albuquerque, Cincinnati, Columbia, Fresno, Las Vegas, Phoenix, San Francisco, Toledo",10691,1.4119
-City effect ignored,7,"Austin, Chattanooga, El Paso, Harrisburg, Houston, Lexington, Mobile, New York",11090,2.4134
-City effect from neighbours,7,"Austin, Chattanooga, El Paso, Harrisburg, Houston, Lexington, Mobile, New York",11090,1.3912
+No city effects at all,0,"Boston, Buffalo, Corpus Christi, Hartford, Madison, Oklahoma City, Raleigh, Washington",10158,2.6824
+Hidden city priced at the average city,0,"Boston, Buffalo, Corpus Christi, Hartford, Madison, Oklahoma City, Raleigh, Washington",10158,2.4538
+Hidden city priced from neighbours,0,"Boston, Buffalo, Corpus Christi, Hartford, Madison, Oklahoma City, Raleigh, Washington",10158,1.3775
+No city effects at all,1,"Bakersfield, Dayton, Greensboro, Jacksonville, Louisville, Milwaukee, Savannah, Tulsa",10048,2.1028
+Hidden city priced at the average city,1,"Bakersfield, Dayton, Greensboro, Jacksonville, Louisville, Milwaukee, Savannah, Tulsa",10048,1.5976
+Hidden city priced from neighbours,1,"Bakersfield, Dayton, Greensboro, Jacksonville, Louisville, Milwaukee, Savannah, Tulsa",10048,1.3688
+No city effects at all,2,"Baltimore, Dallas, Grand Rapids, Montgomery, New Orleans, Providence, Salt Lake City, Tampa",7832,2.4606
+Hidden city priced at the average city,2,"Baltimore, Dallas, Grand Rapids, Montgomery, New Orleans, Providence, Salt Lake City, Tampa",7832,1.9577
+Hidden city priced from neighbours,2,"Baltimore, Dallas, Grand Rapids, Montgomery, New Orleans, Providence, Salt Lake City, Tampa",7832,1.4464
+No city effects at all,3,"Amarillo, Atlanta, Fort Wayne, Green Bay, Nashville, Philadelphia, Richmond, Tucson",13239,2.3846
+Hidden city priced at the average city,3,"Amarillo, Atlanta, Fort Wayne, Green Bay, Nashville, Philadelphia, Richmond, Tucson",13239,1.9538
+Hidden city priced from neighbours,3,"Amarillo, Atlanta, Fort Wayne, Green Bay, Nashville, Philadelphia, Richmond, Tucson",13239,1.405
+No city effects at all,4,"Albany, Charleston, Kansas City, Los Angeles, Lubbock, Shreveport, St. Louis, Syracuse",11539,2.6103
+Hidden city priced at the average city,4,"Albany, Charleston, Kansas City, Los Angeles, Lubbock, Shreveport, St. Louis, Syracuse",11539,2.3662
+Hidden city priced from neighbours,4,"Albany, Charleston, Kansas City, Los Angeles, Lubbock, Shreveport, St. Louis, Syracuse",11539,1.4345
+No city effects at all,5,"Baton Rouge, Birmingham, Detroit, Indianapolis, Little Rock, Memphis, Reno, San Antonio",9395,2.653
+Hidden city priced at the average city,5,"Baton Rouge, Birmingham, Detroit, Indianapolis, Little Rock, Memphis, Reno, San Antonio",9395,2.4339
+Hidden city priced from neighbours,5,"Baton Rouge, Birmingham, Detroit, Indianapolis, Little Rock, Memphis, Reno, San Antonio",9395,1.4906
+No city effects at all,6,"Albuquerque, Cincinnati, Columbia, Fresno, Las Vegas, Phoenix, San Francisco, Toledo",10691,2.0748
+Hidden city priced at the average city,6,"Albuquerque, Cincinnati, Columbia, Fresno, Las Vegas, Phoenix, San Francisco, Toledo",10691,1.5815
+Hidden city priced from neighbours,6,"Albuquerque, Cincinnati, Columbia, Fresno, Las Vegas, Phoenix, San Francisco, Toledo",10691,1.4119
+No city effects at all,7,"Austin, Chattanooga, El Paso, Harrisburg, Houston, Lexington, Mobile, New York",11090,2.4134
+Hidden city priced at the average city,7,"Austin, Chattanooga, El Paso, Harrisburg, Houston, Lexington, Mobile, New York",11090,2.0795
+Hidden city priced from neighbours,7,"Austin, Chattanooga, El Paso, Harrisburg, Houston, Lexington, Mobile, New York",11090,1.3912

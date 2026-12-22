@@ -11,3 +11,6 @@ lightgbm==4.7.0
 
 # Tests
 pytest==9.2.0
+
+# Building report/report.pdf
+reportlab==5.1.3

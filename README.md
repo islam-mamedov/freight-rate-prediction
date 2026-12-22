@@ -4,12 +4,20 @@ Predicts the posted rate of 12,000 truckloads in November and December 2025 from
 48,000 priced loads in January to October.
 
 **Result:** 1.22% average error (MAPE) across six backtests that each predict the
-next two months, against 2.0% for LightGBM or CatBoost on the same cleaned data.
-Random noise in the rates puts the best achievable score at about 1.18%.
+next two months, against 2.0% for untuned LightGBM or CatBoost on the same cleaned
+data. Random noise in the rates puts the best achievable score at about 1.18%.
+
+**What to expect on November and December:** about 1.2% if December prices climb the
+way March, June and September did, and about 1.8% if they do not. Both figures are for
+correct labels. 1.4% of the training rates are corrupted; with rows like those left in,
+the backtest error is 3.6%.
+
+The full write-up is in [report/report.pdf](report/report.pdf).
 
 ## Run it
 
-Python 3.13. Put Spotter's `train_test.csv`, `validation.csv` and
+Needs Python 3.12 or newer (built and tested on 3.13); older versions cannot install the
+pinned packages. Put Spotter's `train_test.csv`, `validation.csv` and
 `validation_predictions_template.csv` in `data/` (they are not republished here).
 
 ```bash
@@ -21,7 +29,8 @@ python -m src.predict      # trains the model, writes both prediction files
 python score.py --predictions validation_predictions.csv --december-predictions data/december_chart_inputs.csv
 ```
 
-On macOS, LightGBM also needs `brew install libomp`. It is used only by the backtest.
+The backtest and the tests also need LightGBM, which on macOS requires
+`brew install libomp`. The tests read the data files, so copy those in first.
 
 Optional:
 
@@ -30,6 +39,7 @@ python -m src.backtest     # compares every model on six date-based splits
 python -m src.stress       # tests the assumptions behind the Nov-Dec forecast
 python -m pytest -q        # checks cleaning, model and output files
 python eda/audit.py        # reproduces the data findings and figures
+python report/build_report.py   # rebuilds the PDF report from results/
 ```
 
 ## How it works
@@ -53,5 +63,6 @@ python eda/audit.py        # reproduces the data findings and figures
 | `src/` | Cleaning, model, backtest, stress tests, prediction |
 | `results/` | Backtest and stress-test tables |
 | `eda/` | Data audit, its output and figures |
+| `report/` | PDF report and the script that builds it |
 | `docs/` | Audit and plan, results, Spotter's original readme |
 | `tests/` | Automated checks |

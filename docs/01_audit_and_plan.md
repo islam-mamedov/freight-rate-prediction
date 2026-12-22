@@ -1,5 +1,10 @@
 # Step 1: data audit and modelling plan
 
+> Written before the model was built. Where numbers differ, `docs/02_results.md` is
+> current: six backtest splits were run instead of four, boosting was dropped, the
+> drift is 0.59% a month, city effects range from -2.8% to +4.1%, and 14 validation
+> loads are on lanes between known cities that training never saw.
+
 Every number in the findings comes from `eda/audit.py` (printed output saved in
 `eda/audit_output.txt`, figures in `eda/figures/`). The backtest numbers in
 "Early evidence" came from throwaway experiments and will be rebuilt as proper

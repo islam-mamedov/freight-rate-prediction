@@ -27,6 +27,13 @@ the test period and predicts the next two months.
   same rows the model was fitted to, so it was slightly low), so about 1.18% is the best possible
   score on Sep-Oct. The model scores 1.19%.
 
+- Features were chosen on these same six splits, so 1.22% is slightly optimistic, by
+  at most about 0.04 points given the noise floor. There is no untouched hold-out.
+- LightGBM and CatBoost were not tuned, so the gap to them is somewhat overstated.
+  The fairer test is boosting on top of the structural model, which adds nothing.
+- The model uses `validation.csv` features (each day's average market index and the new
+  cities' coordinates). It never uses labels from the test period.
+
 ## What changed since the plan
 
 1. **Market shifts became a feature.** The market index jumped on Apr 16, Jul 25 and
@@ -47,8 +54,13 @@ Eight cities at a time were hidden completely, then loads touching one of them p
 
 | City effect | Error (MAPE) |
 |---|---|
-| Ignored | 2.42% |
-| Estimated from neighbours (used) | 1.42% |
+| No city effects at all | 2.42% |
+| Hidden city priced at the average city | 2.05% |
+| Hidden city priced from neighbours (used) | 1.42% |
+
+Laredo is the exception among the eight new cities. It is about 230 miles from its nearest
+known city and at the southern edge of the map, so its effect is extended outward
+rather than averaged between neighbours. That adds up to about 1% of doubt on 195 loads.
 
 ## Assumptions about November and December
 
@@ -57,7 +69,7 @@ had not seen:
 
 | Test | Model | Dry Van | Reefer | Flatbed |
 |---|---|---|---|---|
-| June, learned from March | with ramp | +0.1% | -0.2% | +0.1% |
+| June, learned from March | with ramp | +0.1% | -0.1% | +0.1% |
 | June | without ramp | -1.5% | -3.6% | -5.5% |
 | September, learned from March and June | with ramp | +0.1% | +0.2% | -0.1% |
 | September | without ramp | -2.2% | -4.0% | -6.3% |
@@ -75,6 +87,15 @@ How far the average prediction would move if one of these were wrong:
 | December has no quarter-end ramp | 0.0% | -2.0% | -3.4% |
 | Trend stops on October 31 | -0.3% | -0.9% | -1.1% |
 | Market shifts are left out | -0.6% | -0.7% | -0.7% |
+
+Score to expect on correct labels, simulated with the measured noise per load:
+
+| If the truth is | Overall | November | December |
+|---|---|---|---|
+| The model's assumptions hold | 1.2% | 1.2% | 1.2% |
+| Trend stops on October 31 | 1.3% | 1.2% | 1.4% |
+| December has no quarter-end ramp | 1.8% | 1.2% | 2.4% |
+| No ramp and the trend stops | 2.2% | 1.2% | 3.1% |
 
 The December ramp is the largest remaining risk. It appeared in all three quarter-ends
 in the data, but a fourth-quarter end has never been observed. The same goes for a
