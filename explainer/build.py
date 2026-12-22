@@ -16,7 +16,7 @@ from scipy.interpolate import PPoly
 from eda.audit import load as load_audit, quote_signal_by_month
 from src.data import EQUIPMENT, ROOT, corrupted_labels, load_train, load_validation
 from src.predict import train_final
-from src.structural import StructuralModel
+from src.structural import MILES_PER_DEGREE, StructuralModel
 
 TEMPLATE = ROOT / "explainer" / "template.html"
 PAGE = ROOT / "docs" / "index.html"
@@ -32,6 +32,22 @@ def curve(transformer, coefficients: np.ndarray) -> dict:
     low, high = spline.t[spline.k], spline.t[-spline.k - 1]
     keep = (pieces.x[:-1] >= low) & (pieces.x[:-1] < high)
     return {"starts": pieces.x[:-1][keep].tolist(), "end": float(high), "pieces": pieces.c[:, keep].T.tolist()}
+
+
+def regional_level(model: StructuralModel, reach: float = 230.0) -> list[list[float]]:
+    """The city effect the model would give a new city at each point of a grid: [lon, lat, effect].
+
+    Points further than `reach` miles from every known city are left out.
+    """
+    cities = model.coordinates[["lat", "lon"]].to_numpy()
+    lat, lon = np.meshgrid(np.arange(24.5, 45.6, 0.62), np.arange(-124.0, -67.0, 0.77), indexing="ij")
+    points = np.column_stack([lat.ravel(), lon.ravel()])
+    gap = (points[:, None, :] - cities[None, :, :]) * MILES_PER_DEGREE
+    gap[..., 1] *= np.cos(np.radians(cities[:, 0].mean()))
+    miles = np.hypot(gap[..., 0], gap[..., 1])
+    covariance = model.city_spread**2 * np.exp(-miles / model.city_range)
+    effect = covariance @ model._city_precision() @ model.city_effects().to_numpy()
+    return [[round(x, 2), round(y, 2), round(e, 4)] for (y, x), e, near in zip(points.tolist(), effect.tolist(), miles.min(axis=1)) if near < reach]
 
 
 def model_payload(model: StructuralModel, market: pd.DataFrame) -> dict:
@@ -64,6 +80,7 @@ def model_payload(model: StructuralModel, market: pd.DataFrame) -> dict:
             {"name": name, "lat": float(row.lat), "lon": float(row.lon), "effect": float(effect), "known": name in known}
             for (name, row), effect in zip(model.coordinates.iterrows(), model.city_effects())
         ],
+        "region": regional_level(model),
         "lane_effect_1e6": by_lane(lane_effect, 1e6),
         "lane_loads": by_lane(train.groupby(["pickup", "delivery"]).size()),
         "lane_miles": by_lane(lanes["distance"].median()),
