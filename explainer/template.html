@@ -4,233 +4,232 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Freight rate explainer</title>
+<meta name="description" content="Choose a truckload and see how a freight rate model builds its predicted price, step by step.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light;--sign:#0a6b47;--sign-deep:#07573a;--ink:#14252b;--muted:#4f6168;--line:#dbe3e5;--pale:#eef4f3;--road:#3a444a;--up:#d9530f;--down:#1f74d4;--cab:#f26a1b;--font:Overpass,"Helvetica Neue",Arial,sans-serif}
+:root{color-scheme:light;--ink:#101418;--muted:#5b6570;--slate:#8d97a2;--line:#e2e5e9;--edge:#d3d8de;--pale:#f5f6f7;--key:#ffd84a;--up:#d9530f;--down:#1f74d4;--bar:#cbd1d8;--ease:cubic-bezier(.2,.8,.2,1);--font:Manrope,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:52px;scroll-behavior:smooth}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 var(--font);overflow-x:clip}
-h1,h2,h3,p{margin:0}
-h1{font-size:clamp(34px,3.7vw,50px);line-height:1.04;font-weight:900;letter-spacing:-.015em;text-wrap:balance}
-h2{font-size:clamp(28px,3.1vw,42px);line-height:1.1;font-weight:900;letter-spacing:-.015em;max-width:26ch;text-wrap:balance}
-.band{padding:clamp(48px,6vw,92px) max(5vw,16px)}
-.in{max-width:1240px;margin:0 auto}
-.lead{max-width:64ch;margin-top:14px;color:var(--muted)}
-.pale{background:var(--pale)}
-.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px clamp(28px,5vw,76px);align-items:center}
-.small{font-size:15px;line-height:1.5;color:var(--muted)}
+html{scroll-padding-top:68px;scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,p,ol{margin:0;padding:0}
+h1{font-size:clamp(32px,3.5vw,46px);line-height:1.06;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:clamp(26px,2.7vw,36px);line-height:1.14;font-weight:800;letter-spacing:-.03em;max-width:22ch;text-wrap:balance}
+.lead{margin-top:14px;max-width:56ch;color:var(--muted);font-size:17px}
+.small{font-size:14px;line-height:1.55;color:var(--muted)}
+.band{--bg:#fff;padding:clamp(56px,7vw,104px) max(5vw,20px);background:var(--bg)}
+.pale{--bg:var(--pale)}
+.in{max-width:1160px;margin:0 auto}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px clamp(32px,6vw,96px);align-items:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-:focus-visible{outline:3px solid var(--cab);outline-offset:2px}
-nav{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
-nav div{display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}
-nav a{flex:none;color:var(--muted);text-decoration:none;font-size:15px;font-weight:600;line-height:51px}
-nav a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
-/* highway scene */
-#price{--sky1:#bcd9ea;--sky2:#eef5f6;--far:#a9bfcb;--far2:#93adbb;--cap:#fff;--mid:#dfe9ec;--mid2:#cbdadf;--near:#f7fafa;--near2:#e2ebed;--pine:#3f6a62;--pine2:#2f544e;--snow:#fff;
- position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 72%)}
-#price[data-season=spring]{--sky1:#a9dcf2;--sky2:#f3faf3;--far:#9fc0cc;--far2:#8aafbe;--mid:#a8cf8e;--mid2:#93bf7b;--near:#7fb866;--near2:#6da656;--pine:#3b7d53;--pine2:#2c6542;--snow:transparent}
-#price[data-season=summer]{--sky1:#8fd0f0;--sky2:#fdf6df;--far:#a3bcc0;--far2:#8facb2;--cap:transparent;--mid:#c9cf83;--mid2:#b5bd70;--near:#8fb558;--near2:#7ba449;--pine:#39774a;--pine2:#2a5f3a;--snow:transparent}
-#price[data-season=autumn]{--sky1:#b7d3e0;--sky2:#fcebd6;--far:#b0b5ba;--far2:#9ba3aa;--mid:#dba964;--mid2:#c99450;--near:#c98a45;--near2:#b57837;--pine:#b5521f;--pine2:#944016;--snow:transparent}
-.scenery{position:absolute;left:0;right:0;bottom:104px;width:100%;height:78%}
-.scenery *{transition:fill .5s}
-.rail{position:absolute;left:0;right:0;bottom:104px;height:20px;background:linear-gradient(#dfe5e7 0 4px,#b3bec2 4px 7px,#cfd7da 7px 11px,transparent 11px),repeating-linear-gradient(90deg,#8c999e 0 6px,transparent 6px 84px)}
-.road{position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(#59656b 0 5px,transparent 5px 14px,#e8edee 14px 18px,transparent 18px),repeating-linear-gradient(90deg,#f4c430 0 58px,transparent 58px 118px) 0 74px/100% 6px no-repeat,var(--road)}
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,392px) minmax(0,1fr);gap:clamp(24px,4vw,64px);max-width:1240px;min-height:738px;margin:0 auto}
-.desk{padding:44px 0 134px;z-index:2}
-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px;padding:20px;border-radius:14px;background:#fff;box-shadow:0 1px 0 #0000000f,0 18px 40px -18px #14252b66}
-label{display:block;font-size:14px;font-weight:600;color:var(--muted)}
+nav{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid var(--line);padding:0 max(5vw,20px)}
+nav .in{display:flex;align-items:center;gap:32px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;flex:none;font-weight:800;letter-spacing:-.015em;color:var(--ink);text-decoration:none}
+.brand i{width:14px;height:14px;border-radius:4px;background:var(--key)}
+.links{display:flex;flex:1;gap:26px;overflow-x:auto;scrollbar-width:none}
+.links a{flex:none;color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;line-height:56px}
+.links a:hover{color:var(--ink)}
+.out{display:flex;flex:none;gap:8px}
+.out a{padding:6px 14px;border:1px solid var(--edge);border-radius:999px;color:var(--ink);font-size:14px;font-weight:700;text-decoration:none}
+.out a:hover{border-color:var(--ink)}
+
+/* pricing tool */
+.hero{padding-top:clamp(32px,4.4vw,60px)}
+.tool{display:grid;grid-template-columns:minmax(0,372px) minmax(0,1fr);gap:clamp(32px,6vw,92px);align-items:start}
+.intro .lead{margin-top:12px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;margin-top:26px;padding:20px;border-radius:16px;background:var(--pale)}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted)}
 .wide{grid-column:1/-1}
-select,input[type=number],input[type=date]{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid #b9c6ca;border-radius:8px;background:#fff;color:var(--ink);font:600 16px var(--font)}
-select:hover,input:hover{border-color:var(--ink)}
-input[type=range]{display:block;width:100%;height:30px;margin:2px 0 -4px;accent-color:var(--sign)}
-label output{float:right;color:var(--ink)}
-fieldset{border:0;margin:0;padding:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:10px;background:var(--pale)}
-fieldset label{position:relative;text-align:center;line-height:42px;font-size:16px;border-radius:7px;cursor:pointer}
-fieldset input{position:absolute;inset:0;opacity:0;cursor:pointer}
-fieldset label:hover{color:var(--ink)}
-fieldset label:has(:checked){background:var(--sign);color:#fff}
-fieldset label:has(:focus-visible){outline:3px solid var(--cab)}
-#note{padding-top:12px;border-top:1px solid var(--line);font-size:15px;line-height:1.4;color:var(--muted)}
-.view{position:relative}
-.gantry{position:absolute;top:0;left:0;right:0;bottom:112px}
-.gantry::before,.gantry::after{content:"";position:absolute;top:64px;bottom:0;width:15px;background:linear-gradient(90deg,#c5ced1,#98a5aa 55%,#7e8c92)}
-.gantry::before{left:9%}.gantry::after{right:9%}
-.sign{position:relative;border-radius:18px;background:linear-gradient(170deg,#0d7850,var(--sign) 45%,var(--sign-deep));color:#fff;padding:7px;box-shadow:0 14px 26px -14px #0c2a2099}
-.sign>div:not(.tab){border:4px solid #fff;border-radius:12px;padding:20px 28px 22px}
-#sign{position:absolute;z-index:1;top:78px;left:0;right:0}
-.tab{position:absolute;right:26px;bottom:calc(100% - 7px);padding:7px 7px 0;border-radius:12px 12px 0 0;background:#0d7850}
-.tab span{display:block;border:3px solid #fff;border-bottom:0;border-radius:8px 8px 0 0;padding:4px 16px 3px;font-size:17px;font-weight:800;white-space:nowrap}
-#route-name{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;font-size:clamp(23px,2.7vw,36px);line-height:1.15;font-weight:800}
-#route-name svg{flex:none;width:1.15em;height:.8em}
-#rate{font-size:clamp(82px,10.4vw,148px);line-height:.98;margin:8px 0 2px;font-weight:900;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-.board{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px}
-#per{list-style:none;margin:0;padding:0 0 0 22px;border-left:3px solid #ffffff66;font-size:clamp(17px,1.65vw,22px);line-height:1.5;font-weight:700}
-#truck{position:absolute;z-index:2;right:0;bottom:46px;width:min(100%,690px);overflow:visible}
-.roll{transform-box:fill-box;transform-origin:center}
-
-/* price steps */
-.steps{list-style:none;margin:36px 0 0;padding:0}
-.steps li{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) 68px 84px;gap:20px;align-items:center;min-height:62px;border-top:1px solid var(--line)}
-.steps b{display:block;font-weight:700;line-height:1.3}
-.steps small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
-.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.usd{font-weight:700}
-.track{position:relative;height:30px}
-.track i{position:absolute;top:0;height:30px;min-width:3px;border-radius:6px;transition:left .45s,width .45s,background .3s}
-.track u{position:absolute;top:-32px;height:32px;width:0;border-left:1.5px dashed #a7b6ba;transition:left .45s}
-.steps li.end{min-height:76px;border-top:2px solid var(--ink)}
-.steps li.end b,.steps li.end .usd{font-size:22px;font-weight:900}
-.steps li.sum{margin-top:4px;padding:0 20px;border:0;border-radius:12px;background:var(--sign);color:#fff}
-.steps li.sum .usd{font-size:32px}
+.lane{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:8px;align-items:end}
+select,input[type=number],input[type=date]{display:block;width:100%;height:44px;margin-top:6px;padding:0 12px;border:1px solid var(--edge);border-radius:10px;background-color:#fff;color:var(--ink);font:600 16px var(--font)}
+select{-webkit-appearance:none;appearance:none;padding-right:30px;text-overflow:ellipsis;background-repeat:no-repeat;background-position:right 12px center;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%235b6570%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E")}
+select:hover,input[type=number]:hover,input[type=date]:hover,#swap:hover{border-color:var(--slate)}
+#swap{display:grid;place-items:center;width:40px;height:44px;padding:0;border:1px solid var(--edge);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0;padding:3px;border:1px solid var(--edge);border-radius:10px;background:#fff}
+fieldset label{position:relative;border-radius:7px;color:var(--ink);font-size:15px;line-height:36px;text-align:center;cursor:pointer}
+fieldset input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+fieldset label:hover{background:var(--pale)}
+fieldset label:has(:checked){background:var(--ink);color:#fff}
+fieldset label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+label output{float:right;color:var(--ink);font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:4px 0 -6px;background:none;--fill:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--fill),var(--edge) var(--fill))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border:3px solid var(--pale);border-radius:50%;background:var(--ink)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--edge)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:3px solid var(--pale);border-radius:50%;background:var(--ink)}
+.try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--muted)}
+.try span{margin-right:4px}
+.try button{height:36px;padding:0 14px;border:1px solid var(--edge);border-radius:999px;background:#fff;color:var(--ink);font:600 14px var(--font);cursor:pointer}
+.try button:hover{border-color:var(--ink)}
+#route-name{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:clamp(19px,1.8vw,24px);line-height:1.25;font-weight:700;letter-spacing:-.015em}
+#route-name svg{flex:none;width:22px;height:14px}
+.figure{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin:14px 0 30px}
+#rate{padding:.12em .13em .1em;border-radius:.13em;background:var(--key);font-size:clamp(68px,9.2vw,128px);line-height:.9;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#per{padding-bottom:6px;color:var(--muted);font-size:15px;line-height:1.5}
+#per b{display:block;color:var(--ink);font-size:clamp(18px,1.6vw,22px);line-height:1.3;font-weight:700;letter-spacing:-.015em}
+.steps{list-style:none}
+.steps li{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 56px 64px;gap:16px;align-items:center;height:46px;border-top:1px solid var(--line)}
+.steps b,.steps small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.steps b{font-size:15px;line-height:1.3;font-weight:700}
+.steps small{color:var(--muted);font-size:13px;line-height:1.3}
+.n{font-size:15px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pct{color:var(--muted)}.usd{font-weight:700}
+.track{position:relative;height:12px}
+.track i{position:absolute;top:0;height:12px;min-width:2px;border-radius:3px;transition:left .5s var(--ease),width .5s var(--ease)}
+.track u{position:absolute;top:-34px;width:0;height:34px;border-left:1px solid #c5cbd2;transition:left .5s var(--ease)}
+.tick{position:absolute;top:-3px;width:2px;height:18px;margin-left:-1px;border-radius:1px;background:var(--ink);transition:left .5s var(--ease)}
+.steps li.end{border-top:2px solid var(--ink)}
+.steps li.end b,.steps li.end .usd{font-size:17px;font-weight:800}
+#note{padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 
 /* map */
-.map{margin-top:26px;border-radius:18px;background:#fff;padding:clamp(12px,2.4vw,30px)}
-#map-scroll{overflow-x:auto}
-.map svg{display:block;width:100%;height:auto}
+.card{margin-top:32px;padding:clamp(14px,2.2vw,28px);border:1px solid var(--line);border-radius:20px;background:#fff}
+.maptop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 28px;color:var(--muted);font-size:14px}
+#map-price{color:var(--ink);font-size:17px;font-weight:700;letter-spacing:-.01em}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.keys span{display:inline-flex;align-items:center;gap:8px}
+.keys i{width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.keys i.new{border:2px solid var(--ink);background:#fff}
+.keys i.ramp{width:110px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--down),#e3e6ea,var(--up))}
+#map-scroll{margin-top:10px;overflow-x:auto}
+#map{display:block;width:100%;height:auto}
 .city{cursor:pointer}
-.city .dot{fill:var(--ink);stroke:#fff;stroke-width:2}
-.city:hover .dot,.city:focus .dot{fill:var(--sign)}
 .city:focus{outline:none}
-.city text,#chosen text{paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round;pointer-events:none;fill:var(--ink)}
-.city text{font-size:16px;font-weight:600;opacity:0}
-.city:hover text,.city:focus text{opacity:1}
-#chosen{pointer-events:none}#chosen text{font-size:21px;font-weight:900}
-.maptop{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;margin-bottom:8px}
-#map-price{font-size:20px;font-weight:800}
-.scale{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
-.scale i{width:150px;height:12px;border-radius:6px;background:linear-gradient(90deg,#5ca5f2,#e6ebec,#ff8c42)}
+.city .dot{fill:var(--ink);stroke:#fff;stroke-width:1.5}
+.city.new .dot{fill:#fff;stroke:var(--ink);stroke-width:2}
+#map text{fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+#hover text{font-size:14px;font-weight:700}
+#chosen text{font-size:17px;font-weight:800;letter-spacing:-.01em}
+#hover,#chosen,#route,#arrow{pointer-events:none}
 
 /* charts */
-.chart{position:relative;margin-top:22px}
+.chart{position:relative;margin-top:28px}
 .chart svg{display:block;width:100%;touch-action:pan-y}
 #year-chart{cursor:pointer}
-.chart text{font-size:14px;fill:var(--muted)}
+.chart text{fill:var(--muted);font-size:13px}
 .chart text.dark{fill:var(--ink);font-weight:700}
-.tip{position:absolute;pointer-events:none;padding:8px 12px;border-radius:8px;background:var(--ink);color:#fff;font-size:14px;line-height:1.4;white-space:nowrap;opacity:0;z-index:3}
-.check{display:inline-flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;color:var(--ink);font-size:16px;cursor:pointer}
-.check input{width:20px;height:20px;accent-color:var(--sign)}
-.fixes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px clamp(20px,3vw,44px);margin-top:clamp(40px,5vw,68px)}
-.fixes svg{display:block;width:100%;height:64px;margin-bottom:14px}
-.fixes svg text{font:700 19px var(--font)}
-.fixes b{display:block;font-size:40px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.fixes strong{display:block;margin:4px 0 6px;line-height:1.3}
-.fixes p{font-size:16px;line-height:1.45;color:var(--muted)}
-.hugefig{font-size:clamp(84px,10vw,136px);line-height:.95;font-weight:900;letter-spacing:-.04em;color:var(--sign);margin-top:26px}
-.folds{display:grid;gap:9px}
-.fold{display:grid;grid-template-columns:repeat(10,minmax(0,1fr)) 84px;align-items:center;position:relative}
-.fold span{grid-row:1;height:42px;border-radius:8px;font-size:14px;font-weight:700;line-height:43px;color:#fff;padding-left:12px;overflow:hidden;white-space:nowrap}
-.fold .bg{grid-column:1/11;background:#dce6e6}.fold .tr{background:var(--road);z-index:1}.fold .te{background:var(--up);z-index:2;margin-left:3px}
-.fold em{grid-column:11;font-style:normal;text-align:right;font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
-.fold.head u{text-decoration:none;text-align:center;font-size:14px;color:var(--muted)}
-.fold.head em{font-size:14px;font-weight:400;color:var(--muted)}
-.bars{display:grid;gap:14px}
-.bar{display:grid;grid-template-columns:minmax(0,236px) minmax(0,1fr);gap:4px 18px;align-items:center}
-.bar span{font-weight:600;line-height:1.3}
-.bar small{display:block;color:var(--muted);font-size:14px;font-weight:400}
+.chart text.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.tip{position:absolute;z-index:3;padding:7px 11px;border-radius:8px;background:var(--ink);color:#fff;font-size:13px;line-height:1.45;white-space:nowrap;pointer-events:none;opacity:0}
+.fixes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px clamp(20px,3vw,48px);margin-top:clamp(44px,5.5vw,76px);padding-top:clamp(32px,4vw,48px);border-top:1px solid var(--edge)}
+.fixes svg{display:block;width:100%;height:56px;margin-bottom:18px}
+.fixes svg text{font:700 18px var(--font)}
+.fixes b{display:block;font-size:38px;line-height:1;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.fixes strong{display:block;margin:8px 0 6px;font-size:16px;line-height:1.3}
+.fixes p{color:var(--muted);font-size:15px;line-height:1.5}
+.big{margin:26px 0 14px -.05em;font-size:clamp(72px,9vw,120px);line-height:.95;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.folds{display:grid;gap:8px}
+.fold{display:grid;grid-template-columns:repeat(10,minmax(0,1fr)) 76px;align-items:center}
+.fold span{grid-row:1;height:38px;padding-left:12px;overflow:hidden;font-size:13px;font-weight:700;line-height:38px;white-space:nowrap}
+.fold .tr{border-radius:8px 0 0 8px;background:#e4e7eb}
+.fold .te{margin-left:2px;border-radius:0 8px 8px 0;background:var(--ink);color:#fff}
+.fold em{grid-column:11;font-size:17px;font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.fold.head u{color:var(--muted);font-size:13px;text-align:center;text-decoration:none}
+.fold.head em{color:var(--muted);font-size:13px;font-weight:600}
+.bars{display:grid;gap:16px}
+.bar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 20px;align-items:center}
+.bar span{font-size:15px;line-height:1.3;font-weight:700}
+.bar small{display:block;color:var(--muted);font-size:13px;font-weight:500}
 .bar div{display:flex;align-items:center;gap:12px}
-.bar i{height:34px;border-radius:0 8px 8px 0;background:#b4c3c7;flex:none}
-.bar b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
-.bar.us i{background:var(--sign)}.bar.us span,.bar.us b{font-weight:900}.bar.warn i{background:var(--up)}
+.bar i{flex:none;height:28px;border-radius:0 6px 6px 0;background:var(--bar)}
+.bar b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.bar.us i{background:var(--ink)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:30px 0 18px}
+.pair div{padding-top:16px;border-top:2px solid var(--ink)}
+.pair div+div{border-top:2px dashed var(--slate)}
+.pair b{display:block;margin-left:-.04em;font-size:clamp(48px,5.4vw,72px);line-height:1;font-weight:800;letter-spacing:-.045em}
+.pair p{margin-top:8px;color:var(--muted);font-size:15px;line-height:1.45}
+footer{padding:36px max(5vw,20px);background:var(--ink);color:#fff}
+footer .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 32px}
+footer p{max-width:64ch;color:#aeb6bf;font-size:14px}
+footer b{color:#fff}
+footer a{margin-left:22px;border-bottom:1px solid #ffffff66;color:#fff;font-size:14px;font-weight:700;text-decoration:none}
 
-/* December */
-#risk{position:relative;overflow:hidden;background:linear-gradient(#1d3f58,#7f8fa0 62%,#f0b48a);color:#fff;padding-bottom:0}
-#risk .in{position:relative;z-index:1}
-#risk .lead{color:#dbe8ef}
-#risk .scenery{height:46%;bottom:70px;--far:#43607a;--far2:#38536b;--cap:#c9d6e2;--mid:#5b7186;--mid2:#4d6277;--near:#c3d0da;--near2:#a9b9c5;--pine:#223d49;--pine2:#19303a;--snow:#dfe8ee}
-#risk .rail{bottom:70px}
-#risk .road{height:70px;background:linear-gradient(#59656b 0 4px,transparent 4px 11px,#d5dcde 11px 14px,transparent 14px),repeating-linear-gradient(90deg,#f4c430 0 58px,transparent 58px 118px) 0 46px/100% 5px no-repeat,#2c353a}
-.fork{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:36px;padding-bottom:240px}
-.fork>div{position:relative}
-.fork>div::before,.fork>div::after{content:"";position:absolute;top:60%;bottom:-158px;width:13px;background:linear-gradient(90deg,#c5ced1,#98a5aa 55%,#7e8c92)}
-.fork>div::before{left:14%}.fork>div::after{right:14%}
-.fork .sign{z-index:1;height:100%}.fork .sign>div{height:100%}
-.fork h3{font-size:clamp(20px,2.1vw,27px);line-height:1.2;font-weight:800;text-wrap:balance}
-.fork b{display:block;font-size:clamp(64px,8.5vw,116px);line-height:1;font-weight:900;letter-spacing:-.035em;margin:8px 0}
-.fork p{font-size:16px;line-height:1.45}
-.sign.work{background:linear-gradient(170deg,#ff9a4a,#f68427 45%,#e9731a);color:#1c1206}
-.sign.work>div{border-color:#1c1206}
-
-@media(max-width:1000px){
- .hero{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}
- .desk{display:contents}
- h1{padding-top:30px;position:relative}form{order:2;margin-top:20px;position:relative;z-index:3}
- .view{display:contents}.gantry{display:none}
- #sign{order:1;position:relative;top:0;margin-top:58px}
- #truck{order:3;position:relative;display:block;margin:52px auto 46px;bottom:0;right:0}
- .scenery{height:46%}
+@media(max-width:980px){
+ .tool{grid-template-columns:minmax(0,1fr);gap:0}
+ .left,.right{display:contents}
+ .intro{order:0}.result{order:1;margin-top:26px}.inputs{order:2}.detail{order:3;margin-top:30px}
+ .figure{margin-bottom:0}
  .split{grid-template-columns:minmax(0,1fr)}
  .fixes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .out{display:none}
+ #chosen text{font-size:24px}#hover text{font-size:20px}
 }
 @media(max-width:640px){
- .sign>div:not(.tab){padding:14px 16px 15px;border-width:3px}
- .tab{right:16px}.tab span{font-size:15px;padding:3px 11px 2px}
- .steps li{grid-template-columns:minmax(0,1fr) 62px 74px;gap:4px 10px;padding:10px 0}
- .steps .track{grid-column:1/-1;grid-row:2;height:14px}.track i{height:14px}.track u{display:none}
+ nav .in{gap:18px}.brand span{display:none}
+ .steps li{grid-template-columns:minmax(0,1fr) 54px 62px;gap:2px 10px;height:auto;padding:10px 0}
+ .steps .track{grid-column:1/-1;grid-row:2;height:8px;margin-top:6px}.track i{height:8px}.track u,.tick{display:none}
  .steps li.end .track{display:none}
- .steps li.sum{padding:6px 16px}
- .map svg{width:760px;max-width:none}.city text{font-size:24px}#chosen text{font-size:29px;stroke-width:8px}
- .fold{grid-template-columns:repeat(10,minmax(0,1fr)) 62px}.fold span{height:34px;line-height:35px;padding-left:8px}.fold.head u{font-size:13px}
- .bar{grid-template-columns:minmax(0,1fr)}.bar i{height:26px}
- .fork{grid-template-columns:minmax(0,1fr);padding-bottom:190px}
- .fork>div:first-child::before,.fork>div:first-child::after{bottom:-30px}
- .fixes{gap:32px 20px}.fixes b{font-size:34px}
+ #map{width:780px;max-width:none}
+ .fold{grid-template-columns:repeat(10,minmax(0,1fr)) 60px}.fold span{height:32px;padding-left:8px;line-height:32px}
+ .bar{grid-template-columns:minmax(0,1fr)}
+ .fixes{gap:32px 20px}.fixes b{font-size:32px}
+ footer a{margin:0 22px 0 0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
-<nav aria-label="Sections"><div>
-<a href="#price">Price a load</a><a href="#steps">How it adds up</a><a href="#cities">Cities</a><a href="#year">Through the year</a><a href="#trap">Data findings</a><a href="#tests">Testing</a><a href="#models">Model choice</a><a href="#risk">December risk</a>
+<nav aria-label="Sections"><div class="in">
+ <a class="brand" href="#price"><i></i><span>Freight rate model</span></a>
+ <div class="links"><a href="#price">Price a load</a><a href="#cities">Cities</a><a href="#year">Through the year</a><a href="#trap">Data findings</a><a href="#tests">Testing</a><a href="#models">Model choice</a><a href="#risk">December risk</a></div>
+ <div class="out"><a href="https://github.com/islam-mamedov/freight-rate-prediction/blob/main/report/report.pdf">Report</a><a href="https://github.com/islam-mamedov/freight-rate-prediction">Code</a></div>
 </div></nav>
 
-<section id="price">
- <div class="ground" aria-hidden="true"></div>
- <div style="padding:0 max(5vw,16px)"><div class="hero">
-  <div class="desk">
+<section class="band hero" id="price"><div class="in tool">
+ <div class="left">
+  <div class="intro">
    <h1>How the model prices a truckload</h1>
+   <p class="lead">Choose a load and see how its price is built.</p>
+  </div>
+  <div class="inputs">
    <form id="load">
-    <label>Pickup<select id="pickup"></select></label>
-    <label>Delivery<select id="delivery"></select></label>
+    <div class="wide lane">
+     <label>Pickup<select id="pickup"></select></label>
+     <button type="button" id="swap" aria-label="Swap pickup and delivery"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 7h13M12.5 3.5L16 7l-3.5 3.5M17 13H4M7.5 9.5L4 13l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+     <label>Delivery<select id="delivery"></select></label>
+    </div>
     <fieldset class="wide" id="equipment" aria-label="Equipment"></fieldset>
     <label>Date in 2025<input type="date" id="date" min="2025-01-01" max="2025-12-31" value="2025-12-31" required></label>
     <label>Miles<input type="number" id="miles" min="70" max="3439" step="1" required></label>
     <label class="wide">Weight <output id="weight-out" for="weight"></output><input type="range" id="weight" min="5000" max="47500" step="500" value="32000"></label>
-    <p class="wide" id="note"></p>
    </form>
+   <p class="try" id="presets"><span>Try</span></p>
   </div>
-  <div class="view">
-   <div class="gantry"></div>
-   <div class="sign" id="sign"><div class="tab"><span id="tab"></span></div><div>
-    <p id="route-name"></p><div class="board"><p id="rate" aria-hidden="true"></p><ul id="per"></ul></div><span class="sr" id="rate-text" aria-live="polite"></span>
-   </div></div>
-   <svg id="truck" viewBox="0 0 740 172" aria-hidden="true"></svg>
+ </div>
+ <div class="right">
+  <div class="result">
+   <p id="route-name"></p>
+   <div class="figure"><p id="rate" aria-hidden="true"></p><p id="per"></p></div>
+   <span class="sr" id="rate-text" aria-live="polite"></span>
   </div>
- </div></div>
-</section>
-
-<section class="band" id="steps"><div class="in">
- <h2>The price is a base rate plus a few readable steps</h2>
- <p class="lead">Each step raises or lowers the price by a percentage. The model learned all of them together from about 47,000 clean loads.</p>
- <ol class="steps" id="step-list"></ol>
+  <div class="detail">
+   <ol class="steps" id="step-list"></ol>
+   <p id="note"></p>
+  </div>
+ </div>
 </div></section>
 
 <section class="band pale" id="cities"><div class="in">
  <h2>Nearby cities have similar prices</h2>
  <p class="lead">Texas and the Gulf cost more, the Northeast and the Great Lakes cost less. The shading is the level the model would give a new city at that point, which is how it prices the eight cities it has never seen. Click two cities to set a route.</p>
- <div class="map">
-  <div class="maptop"><span id="map-price"></span><span class="scale">3.5% lower<i></i>3.5% higher</span></div>
+ <div class="card">
+  <div class="maptop">
+   <span id="map-price"></span>
+   <span class="keys"><span><i></i>In training</span><span><i class="new"></i>New in validation</span><span>3.5% lower<i class="ramp"></i>3.5% higher</span></span>
+  </div>
   <div id="map-scroll"><svg id="map" viewBox="0 0 1200 560" role="group" aria-label="Map of the 72 cities. Choosing a city sets the pickup, then the delivery."></svg></div>
  </div>
- <p class="small" style="margin-top:14px">Cities sit where the data file puts them, which is not always their real position.</p>
+ <p class="small" style="margin-top:14px">Smaller dots are further from any city in the data. Cities sit where the data file puts them, which is not always their real position.</p>
 </div></section>
 
 <section class="band" id="year"><div class="in">
  <h2>The same load on every day of 2025</h2>
- <p class="lead">Prices rise slowly, follow the weekly market index, and climb through the last month of each quarter. The sudden steps on April 16, July 25 and October 3 are jumps in the index. Click a day to price it.</p>
- <label class="check"><input type="checkbox" id="no-climb">Show December without its climb</label>
- <div class="chart"><svg id="year-chart" height="380" role="img" aria-label="Predicted price of the chosen load for each day of 2025"></svg><div class="tip"></div></div>
+ <p class="lead">Prices rise slowly, follow the weekly market index, and climb through the last month of each quarter. Click a day to price it.</p>
+ <div class="chart"><svg id="year-chart" height="340" role="img" aria-label="Predicted price of the chosen load for each day of 2025"></svg><div class="tip"></div></div>
 </div></section>
 
 <section class="band pale" id="trap"><div class="in">
@@ -239,7 +238,7 @@ fieldset label:has(:focus-visible){outline:3px solid var(--cab)}
    <h2>The most tempting column stops working when it matters</h2>
    <p class="lead"><b>quote_signal</b> almost equals the rate per mile in some months and is reversed in others. In November and December, the months to predict, it is noise. I could check that without labels, by comparing it with an estimated rate per mile, so the model does not use it.</p>
   </div>
-  <div class="chart" style="margin-top:0"><svg id="signal-chart" height="330" role="img" aria-label="Correlation of quote_signal with an estimated rate per mile, by month"></svg><div class="tip"></div></div>
+  <div class="chart" style="margin-top:0"><svg id="signal-chart" height="320" role="img" aria-label="Correlation of quote_signal with an estimated rate per mile, by month"></svg><div class="tip"></div></div>
  </div>
  <div class="fixes" id="fixes"></div>
 </div></section>
@@ -247,7 +246,7 @@ fieldset label:has(:focus-visible){outline:3px solid var(--cab)}
 <section class="band" id="tests"><div class="in split">
  <div>
   <h2>Every test predicts months the model has not seen</h2>
-  <p class="hugefig" id="score"></p>
+  <p class="big" id="score"></p>
   <p class="small" id="tests-foot"></p>
   <p class="lead">The task is to price the next two months, so each of the six tests does exactly that. A random split would mix future loads into training and make the score look better than it is.</p>
  </div>
@@ -263,14 +262,20 @@ fieldset label:has(:focus-visible){outline:3px solid var(--cab)}
  <div class="bars" id="model-bars"></div>
 </div></section>
 
-<section class="band" id="risk">
- <div class="ground" aria-hidden="true"></div>
- <div class="in">
-  <h2>The score depends on which road December takes</h2>
-  <p class="lead">Prices climbed in March, June and September. The data holds no earlier December, so the climb there is an assumption. These are the errors I would expect on November and December loads with correct labels, simulated with the noise measured in the data.</p>
-  <div class="fork" id="fork"></div>
+<section class="band" id="risk"><div class="in split">
+ <div>
+  <h2>The score depends on whether December climbs</h2>
+  <p class="lead">Prices climbed in March, June and September. The data holds no earlier December, so the climb there is an assumption.</p>
+  <div class="pair" id="pair"></div>
+  <p class="small" id="risk-foot"></p>
  </div>
-</section>
+ <div class="chart" style="margin-top:0"><svg id="risk-chart" height="320" role="img" aria-label="Predicted price of the chosen load in November and December, with and without the December climb"></svg><div class="tip"></div></div>
+</div></section>
+
+<footer><div class="in">
+ <p><b>Islam Mamedov</b>, Machine Learning Engineer assessment. Prices on this page come from the fitted model and match the submitted predictions to within 2 cents.</p>
+ <p><a href="https://github.com/islam-mamedov/freight-rate-prediction/blob/main/report/report.pdf">Report</a><a href="https://github.com/islam-mamedov/freight-rate-prediction">Code on GitHub</a></p>
+</div></footer>
 
 <script id="data" type="application/json">__DATA__</script>
 <script id="pricing">
@@ -316,9 +321,12 @@ const {model, findings} = JSON.parse(document.getElementById('data').textContent
 const $ = id => document.getElementById(id);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const AXIS_STEPS = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+const DAYS = [...Array(365).keys()];
 const usd = v => '$' + Math.round(v).toLocaleString('en-US');
 const signed = (v, f) => (v < 0 ? '\u2212' : '+') + f(Math.abs(v));
 const count = v => v.toLocaleString('en-US');
+const esc = text => String(text).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const dayDate = day => new Date(Date.UTC(2025, 0, 1 + day));
 const dayName = day => FULL[dayDate(day).getUTCMonth()] + ' ' + dayDate(day).getUTCDate();
 const monthStart = m => Math.round((Date.UTC(2025, m, 1) - Date.UTC(2025, 0, 1)) / 864e5);
@@ -326,77 +334,18 @@ const cityIndex = name => model.cities.findIndex(c => c.name === name);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const load = {pickup: cityIndex('Lexington'), delivery: cityIndex('Fort Wayne'), equipment: 0, miles: 360, weight: 32000, day: 364};
 
-// ---- scenery ----
-const pine = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 0h8v-14h-8z" fill="#6b5141"/><path d="M0-96L26-52H15L34-12H-34L-15-52H-26Z" fill="var(--pine)"/><path d="M0-96L26-52H15L34-12H4Z" fill="var(--pine2)"/><path d="M0-96L13-74Q5-68-1-74T-13-74ZM-15-52L-26-52L-17-67Q-6-56 3-63T17-67L26-52H15L18-46Q6-38-2-45T-18-46Z" fill="var(--snow)"/></g>`;
-const scenery = `<svg class="scenery" viewBox="0 0 1600 460" preserveAspectRatio="xMidYMax slice">
- <path d="M0 262L96 226L190 268L330 214L440 258L545 160L690 268L850 176L975 246L1120 96L1255 208L1370 150L1490 240L1600 190V460H0Z" fill="var(--far)"/>
- <path d="M96 226L190 268L170 330H110ZM330 214L440 258L410 330H330L350 256ZM545 160L690 268L640 330H540L566 226ZM850 176L975 246L930 330H850L872 232ZM1120 96L1255 208L1220 330H1110L1150 190ZM1370 150L1490 240L1450 330H1370L1392 214Z" fill="var(--far2)"/>
- <path d="M1120 96L1172 139L1150 158L1130 138L1110 166L1092 146L1072 143ZM545 160L584 189L566 200L548 186L530 198L512 176Z" fill="var(--cap)"/>
- <path d="M0 330C180 250 330 262 520 316S900 262 1120 300S1430 252 1600 292V460H0Z" fill="var(--mid)"/>
- <path d="M520 316C700 366 900 262 1120 300S1430 252 1600 292V460H760C700 420 620 350 520 316Z" fill="var(--mid2)" opacity=".7"/>
- ${[[60,352,.62],[112,346,.8],[166,350,.56],[610,358,.6],[652,352,.78],[1010,344,.5],[1050,340,.66],[1410,330,.62],[1462,326,.84],[1520,328,.6]].map(p => pine(...p)).join('')}
- <path d="M0 384C220 336 420 352 640 382S1090 402 1290 366S1520 350 1600 362V460H0Z" fill="var(--near)"/>
- <path d="M0 430C300 392 520 424 800 420S1340 404 1600 416V460H0Z" fill="var(--near2)"/>
- ${[[24,414,1.15],[238,398,.9],[770,412,.86],[830,418,1.12],[1236,404,.8],[1556,404,1.25],[1492,398,.9]].map(p => pine(...p)).join('')}
-</svg><div class="rail"></div><div class="road"></div>`;
-for (const g of document.querySelectorAll('.ground')) g.innerHTML = scenery;
-
-// ---- truck ----
-const wheel = x => `<g transform="translate(${x} 148)"><circle r="18" fill="#1d2529"/><g class="roll"><circle r="11" fill="#c9d2d5"/><path d="M0-8V8M-8 0H8M-5.6-5.6L5.6 5.6M-5.6 5.6L5.6-5.6" stroke="#7d8b91" stroke-width="2.4"/><circle r="3.6" fill="#59666c"/></g></g>`;
-const box = `<rect x="8" y="24" width="536" height="96" rx="4" fill="#fbfcfc"/><path d="M8 88H544V116a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" fill="#dfe6e8"/><path d="M8 24H544V31H8Z" fill="#fff"/>`;
-const TRAILERS = [
-  () => box + `<path d="${[...Array(17).keys()].map(i => `M${38 + i * 30} 32V114`).join('')}" stroke="#d3dcdf" stroke-width="1.6"/><rect x="8" y="114" width="536" height="8" fill="#a9b6ba"/>`,
-  () => box + `<path d="${[...Array(9).keys()].map(i => `M12 ${38 + i * 9}H540`).join('')}" stroke="#d9e1e3" stroke-width="1.6"/><path d="M8 66H544V80H8Z" fill="#2f86dc"/><rect x="8" y="114" width="536" height="8" fill="#a9b6ba"/>
-    <path d="M544 34h18a6 6 0 0 1 6 6v50a6 6 0 0 1-6 6h-18z" fill="#8d9ba1"/><path d="M548 46h14M548 53h14M548 60h14M548 67h14" stroke="#5d6b71" stroke-width="3"/>`,
-  weight => {
-    const rows = weight < 18000 ? 1 : weight < 34000 ? 2 : 3;
-    let out = '';
-    for (let r = 0; r < rows; r++) for (let i = 0; i < 4; i++) {
-      const x = 34 + i * 126 , y = 86 - r * 24;
-      out += `<rect x="${x}" y="${y}" width="118" height="22" rx="2" fill="${(i + r) % 2 ? '#d9a662' : '#e3b574'}"/><path d="M${x} ${y + 11}h118" stroke="#b98743" stroke-width="1.6"/><path d="M${x} ${y + 17}h118v5h-118z" fill="#b98743" opacity=".45"/>`;
-    }
-    const top = 86 - (rows - 1) * 24;
-    for (let i = 0; i < 4; i++) for (const dx of [30, 88]) out += `<path d="M${34 + i * 126 + dx} ${top - 1}V108" stroke="#2c3a40" stroke-width="3.4"/>`;
-    return out + `<rect x="8" y="108" width="536" height="11" rx="2" fill="#55646a"/><rect x="8" y="108" width="536" height="4" rx="2" fill="#8a999f"/><rect x="532" y="42" width="8" height="66" fill="#6d7b81"/>`;
-  },
-];
-const CAB = `<rect x="470" y="124" width="240" height="11" rx="2" fill="#2c373c"/><rect x="566" y="8" width="7" height="104" rx="3" fill="#b9c4c8"/><rect x="570" y="8" width="3" height="104" fill="#86949a"/>
- <path d="M574 130V42Q574 24 592 22L626 25Q642 27 648 42L661 76L708 82Q722 84 723 97V130Z" fill="#f26a1b"/>
- <path d="M574 104H723V130H574Z" fill="#cc4d0b"/><path d="M592 22L626 25Q642 27 648 42L650 47Q640 33 622 32L590 30Q580 31 574 44V42Q574 24 592 22Z" fill="#ff9450"/>
- <path d="M661 76L708 82Q722 84 723 97V99Q719 89 706 88L662 82Z" fill="#ff9450"/>
- <path d="M618 46H643L655 78H618Z" fill="#1f3a45"/><path d="M618 46H632L624 78H618Z" fill="#4b7180"/><rect x="584" y="50" width="20" height="16" rx="3" fill="#1f3a45"/>
- <path d="M612 42V124M612 42M659 80V122" stroke="#b34208" stroke-width="2"/><rect x="620" y="88" width="11" height="4" rx="2" fill="#7d2d04"/>
- <rect x="650" y="50" width="5" height="22" rx="2" fill="#2c373c"/><path d="M676 95h30M676 101h30M676 107h30" stroke="#a83d06" stroke-width="2.4"/>
- <rect x="600" y="126" width="58" height="21" rx="10" fill="#c2ccd0"/><rect x="600" y="137" width="58" height="10" rx="5" fill="#8b999f"/>
- <path d="M664 130a27 27 0 0 1 54 0z" fill="#8f3506"/><rect x="708" y="126" width="21" height="14" rx="3" fill="#cfd8db"/><rect x="712" y="98" width="11" height="12" rx="3" fill="#ffe9a8"/>`;
-let drawnTruck = '';
-function drawTruck() {
-  const key = load.equipment + (load.equipment === 2 ? '-' + (load.weight < 18000 ? 1 : load.weight < 34000 ? 2 : 3) : '');
-  if (key === drawnTruck) return false;
-  drawnTruck = key;
-  $('truck').innerHTML = `<ellipse cx="370" cy="166" rx="372" ry="6" fill="#1b2327" opacity=".55"/>${TRAILERS[load.equipment](load.weight)}
-    <path d="M150 122v18M158 122v18" stroke="#59666c" stroke-width="4"/><path d="M40 122h104v8H40z" fill="#3b484d"/><rect x="8" y="112" width="5" height="9" fill="#d3261f"/>
-    ${CAB}${[62, 104, 524, 566, 691].map(wheel).join('')}`;
-  return true;
-}
-function drive() {
-  if (still.matches || document.hidden || !$('truck').animate) return;
-  $('truck').animate([{transform: 'translateX(-90px)'}, {transform: 'none'}], {duration: 800, easing: 'cubic-bezier(.2,.8,.3,1)'});
-  for (const w of $('truck').querySelectorAll('.roll')) w.animate([{transform: 'rotate(-300deg)'}, {transform: 'none'}], {duration: 800, easing: 'cubic-bezier(.2,.8,.3,1)'});
-}
-
 // ---- controls ----
 for (const id of ['pickup', 'delivery']) {
-  $(id).innerHTML = model.cities.map((c, i) => `<option value="${i}">${c.name}${c.known ? '' : ' (new)'}</option>`).join('');
+  $(id).innerHTML = model.cities.map((c, i) => `<option value="${i}">${esc(c.name)}${c.known ? '' : ' (new)'}</option>`).join('');
   $(id).addEventListener('change', e => setRoute(id, +e.target.value));
 }
-$('equipment').innerHTML = model.equipment_names.map((name, i) => `<label><input type="radio" name="equipment" value="${i}" ${i ? '' : 'checked'}>${name}</label>`).join('');
-$('equipment').addEventListener('change', e => { load.equipment = +e.target.value; draw(); drive(); });
+$('equipment').innerHTML = model.equipment_names.map((name, i) => `<label><input type="radio" name="equipment" value="${i}">${esc(name)}</label>`).join('');
+$('equipment').addEventListener('change', e => { load.equipment = +e.target.value; draw(); });
 $('weight').addEventListener('input', e => { load.weight = +e.target.value; draw(); });
 $('miles').addEventListener('input', e => { if (e.target.checkValidity()) { load.miles = +e.target.value; draw(); } });
 $('miles').addEventListener('change', e => { load.miles = Math.min(3439, Math.max(70, Math.round(+e.target.value) || load.miles)); e.target.value = load.miles; draw(); });
 $('date').addEventListener('input', e => { if (e.target.checkValidity()) { load.day = Math.round((Date.parse(e.target.value + 'T00:00:00Z') - Date.UTC(2025, 0, 1)) / 864e5); draw(); } });
-$('no-climb').addEventListener('change', drawYear);
+$('swap').addEventListener('click', () => { [load.pickup, load.delivery] = [load.delivery, load.pickup]; newRoute(); });
 $('load').addEventListener('submit', e => e.preventDefault());
 
 function routeMiles(a, b) {
@@ -407,50 +356,90 @@ function routeMiles(a, b) {
   return Math.max(70, Math.round(1.18 * 2 * 3959 * Math.asin(Math.sqrt(h))));  // roads are about 18% longer than a straight line
 }
 
+function newRoute(miles) {
+  load.miles = miles || routeMiles(load.pickup, load.delivery);
+  $('miles').value = load.miles;
+  draw(true);
+}
+
 function setRoute(end, city) {
   const other = end === 'pickup' ? 'delivery' : 'pickup';
   if (load[other] === city) load[other] = load[end];
   load[end] = city;
-  load.miles = routeMiles(load.pickup, load.delivery);
-  $('miles').value = load.miles;
-  draw();
-  drive();
+  newRoute();
 }
 
+// name, pickup, delivery, equipment, weight, day of the year, miles (the lane's usual distance if left out)
+const PRESETS = [
+  ['Chart lane', 'Lexington', 'Fort Wayne', 0, 32000, 364, 360],
+  ['New city', 'Los Angeles', 'Chicago', 2, 42000, 178],
+  ['Texas reefer', 'Dallas', 'Houston', 1, 20000, 223],
+];
+$('presets').insertAdjacentHTML('beforeend', PRESETS.map((p, i) => `<button type="button" data-i="${i}">${p[0]}</button>`).join(''));
+$('presets').addEventListener('click', e => {
+  const p = PRESETS[e.target.dataset.i];
+  if (!p) return;
+  Object.assign(load, {pickup: cityIndex(p[1]), delivery: cityIndex(p[2]), equipment: p[3], weight: p[4], day: p[5]});
+  newRoute(p[6]);
+});
+
 // ---- map ----
-const west = -124.6, north = 45.9, perDegree = 1200 / 58.2;  // equal scale in both directions
-const place = c => [(c.lon - west) * perDegree, (north - c.lat) * perDegree / Math.cos(35.5 * Math.PI / 180) ];
+const west = -124.6, north = 45.9, perDegree = 1200 / 58.2, stretch = 1 / Math.cos(35.5 * Math.PI / 180);
+const place = c => [(c.lon - west) * perDegree, (north - c.lat) * perDegree * stretch];
+const anchor = x => x < 120 ? 'start' : x > 1080 ? 'end' : 'middle';
 const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
-const levelColour = e => mix([230, 235, 236], e > 0 ? [255, 140, 66] : [92, 165, 242], Math.min(1, Math.abs(e) / .035));
-$('map').innerHTML = '<g>' + model.region.map(([lon, lat, e]) => { const [x, y] = place({lon, lat}); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.6" fill="${levelColour(e)}"/>`; }).join('') + '</g>' + model.cities.map((c, i) => {
+const levelColour = e => mix([227, 230, 234], e > 0 ? [217, 83, 15] : [31, 116, 212], Math.min(1, Math.abs(e) / .035));
+const grid = model.region;
+$('map').innerHTML = '<g>' + grid.cells.map(([column, row, level, close]) => {
+  const [x, y] = place({lon: grid.lon0 + column * grid.dlon, lat: grid.lat0 + row * grid.dlat});
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.2 + close * .041).toFixed(1)}" fill="${levelColour(level / 1e4)}"/>`;
+}).join('') + '</g>' + model.cities.map((c, i) => {
   const [x, y] = place(c);
-  return `<g class="city" data-i="${i}" tabindex="0" role="button" aria-label="${c.name}, ${signed(c.effect * 100, v => v.toFixed(1))}%" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="20" fill="transparent"/><circle class="dot" r="6"/><text y="-14" text-anchor="${x < 110 ? 'start' : x > 1090 ? 'end' : 'middle'}">${c.name}</text></g>`;
-}).join('') + '<path id="route" fill="none" stroke="var(--sign)" stroke-width="5" stroke-linecap="round" pointer-events="none"/><path id="arrow" d="M-11 -11L13 0L-11 11Z" fill="var(--sign)" stroke="#fff" stroke-width="2" pointer-events="none"/><g id="chosen"></g>';
+  return `<g class="city${c.known ? '' : ' new'}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(c.name)}, ${signed(c.effect * 100, v => v.toFixed(1))}%${c.known ? '' : ', new in validation'}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="17" fill="transparent"/><circle class="dot" r="4.5"/></g>`;
+}).join('') + `<path id="route" pathLength="1" stroke-dasharray="1 1" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path id="arrow" d="M-7 -7L8 0L-7 7Z" fill="var(--ink)"/>
+  <g id="chosen"></g><g id="hover" visibility="hidden"><circle r="9" fill="none" stroke="var(--ink)" stroke-width="2"/><text y="-16"></text></g>`;
+
 let nextEnd = 'pickup';
 function pickCity(g) {
   if (!g) return;
   setRoute(nextEnd, +g.dataset.i);
   nextEnd = nextEnd === 'pickup' ? 'delivery' : 'pickup';
+  $('hover').setAttribute('visibility', 'hidden');
+}
+function hoverCity(g) {
+  const i = g ? +g.dataset.i : -1;
+  if (i < 0 || i === load.pickup || i === load.delivery) { $('hover').setAttribute('visibility', 'hidden'); return; }
+  const c = model.cities[i], [x, y] = place(c), text = $('hover').querySelector('text');
+  $('hover').setAttribute('transform', `translate(${x} ${y})`);
+  $('hover').setAttribute('visibility', 'visible');
+  text.setAttribute('text-anchor', anchor(x));
+  text.textContent = `${c.name} ${signed(c.effect * 100, v => v.toFixed(1))}%`;
 }
 $('map').addEventListener('click', e => pickCity(e.target.closest('.city')));
 $('map').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickCity(e.target.closest('.city')); } });
+$('map').addEventListener('pointerover', e => hoverCity(e.target.closest('.city')));
+$('map').addEventListener('pointerleave', () => hoverCity(null));
+$('map').addEventListener('focusin', e => hoverCity(e.target.closest('.city')));
+$('map').addEventListener('focusout', () => hoverCity(null));
 
-function drawMap() {
+function drawMap(moved) {
   const [a, b] = [load.pickup, load.delivery].map(i => place(model.cities[i]));
-  const bend = Math.min(80, Math.hypot(b[0] - a[0], b[1] - a[1]) * .18);
+  const bend = Math.min(70, Math.hypot(b[0] - a[0], b[1] - a[1]) * .16);
   $('route').setAttribute('d', `M${a} Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 - bend} ${b}`);
   const angle = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
   $('arrow').setAttribute('transform', `translate(${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 - bend / 2}) rotate(${angle})`);
   // Names go above the northern city and below the southern one, clear of the route.
   $('chosen').innerHTML = [[load.pickup, a, b], [load.delivery, b, a]].map(([i, [x, y], other]) =>
-    `<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="var(--sign)" stroke-width="6"/><text x="${x}" y="${y > other[1] ? y + 36 : y - 22}" text-anchor="${x < 110 ? 'start' : x > 1090 ? 'end' : 'middle'}">${model.cities[i].name}</text>`).join('');
+    `<circle cx="${x}" cy="${y}" r="7.5" fill="var(--key)" stroke="var(--ink)" stroke-width="2.5"/><text x="${x}" y="${y > other[1] ? y + 28 : y - 16}" text-anchor="${anchor(x)}">${esc(model.cities[i].name)}</text>`).join('');
+  if (moved && !still.matches && !document.hidden && $('route').animate)
+    $('route').animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: 600, easing: 'ease-out'});
 }
 
 // ---- price and steps ----
 const STEP_KEYS = ['equipment', 'weight', 'pickup', 'delivery', 'lane', 'market', 'trend', 'climb'];
-$('step-list').innerHTML = `<li class="end"><span><b>Base rate</b><small id="base-why"></small></span><span class="track"></span><span></span><span class="num usd" id="base-usd"></span></li>` +
-  STEP_KEYS.map(k => `<li id="step-${k}"><span><b></b><small></small></span><span class="track"><u></u><i></i></span><span class="num pct"></span><span class="num usd"></span></li>`).join('') +
-  `<li class="end sum"><span><b>Predicted price</b></span><span class="track"></span><span></span><span class="num usd" id="sum-usd"></span></li>`;
+$('step-list').innerHTML = `<li class="end"><span><b>Base rate</b><small id="base-why"></small></span><span class="track"><span class="tick" id="base-tick"></span></span><span></span><span class="n usd" id="base-usd"></span></li>` +
+  STEP_KEYS.map(k => `<li id="step-${k}"><span><b></b><small></small></span><span class="track"><u></u><i></i></span><span class="n pct"></span><span class="n usd"></span></li>`).join('') +
+  `<li class="end"><span><b>Predicted price</b></span><span class="track"><u id="sum-link"></u><span class="tick" id="sum-tick"></span></span><span></span><span class="n usd" id="sum-usd"></span></li>`;
 
 let shown = 0, ticket = 0;
 function showRate(total) {
@@ -468,20 +457,22 @@ function showRate(total) {
   setTimeout(() => { if (mine === ticket) $('rate').textContent = usd(total); }, 700);
 }
 
-function draw() {
+let yearPrices = [], yearFlat = [];
+function draw(moved) {
   const s = priceSteps(model, load), total = priceOf(model, load);
   const p = model.cities[load.pickup], d = model.cities[load.delivery], kind = model.equipment_names[load.equipment];
   const month = dayDate(load.day).getUTCMonth();
-  $('price').dataset.season = month < 2 || month === 11 ? 'winter' : month < 5 ? 'spring' : month < 8 ? 'summer' : 'autumn';
   $('pickup').value = load.pickup; $('delivery').value = load.delivery;
+  document.querySelector(`[name=equipment][value="${load.equipment}"]`).checked = true;
   if (!$('miles').value) $('miles').value = load.miles;
   $('date').value = dayDate(load.day).toISOString().slice(0, 10);
+  $('weight').value = load.weight;
+  $('weight').style.setProperty('--fill', (load.weight - 5000) / 425 + '%');
   $('weight-out').textContent = count(load.weight) + ' lb';
   showRate(total);
   $('rate-text').textContent = 'Predicted price ' + usd(total);
-  $('route-name').innerHTML = `<span>${p.name}</span><svg viewBox="0 0 46 32" aria-label="to"><path d="M2 16H40M27 4L41 16L27 28" fill="none" stroke="#fff" stroke-width="6.5"/></svg><span>${d.name}</span>`;
-  $('per').innerHTML = `<li>${count(load.miles)} miles</li><li>$${(total / load.miles).toFixed(2)} a mile</li><li>${dayName(load.day)}</li>`;
-  $('tab').textContent = kind + ', ' + count(load.weight) + ' lb';
+  $('route-name').innerHTML = `<span>${esc(p.name)}</span><svg viewBox="0 0 22 14" role="img" aria-label="to"><path d="M1 7h19M14 1.5L20 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${esc(d.name)}</span>`;
+  $('per').innerHTML = `<b>$${(total / load.miles).toFixed(2)} a mile</b>${count(load.miles)} miles \u00b7 ${esc(kind)} \u00b7 ${count(load.weight)} lb \u00b7 ${dayName(load.day)}`;
   $('map-price').textContent = `${p.name} to ${d.name}: ${usd(total)}`;
   const seen = model.lane_loads[load.pickup][load.delivery];
   const fresh = [p, d].filter(c => !c.known).map(c => c.name);
@@ -489,36 +480,40 @@ function draw() {
     ? `${fresh.join(' and ')} ${fresh.length > 1 ? 'are' : 'is'} not in the training data, so the price level comes from nearby cities.`
     : seen ? `The model learned from ${count(seen)} load${seen > 1 ? 's' : ''} on this lane.` : 'No training loads on this lane, so it gets no lane adjustment.';
 
-  const nearby = c => c.known ? 'Price level of the city' : 'New city, estimated from its neighbours';
+  const nearby = c => c.known ? 'Price level of the city' : 'New city, from its neighbours';
   const words = {
-    equipment: [kind, load.equipment ? 'Compared with Dry Van' : 'Dry Van is the starting point'],
-    weight: ['Weight', `${count(load.weight)} lb, compared with 31,500 lb`],
+    equipment: [kind, load.equipment ? 'Compared with Dry Van' : 'The starting point'],
+    weight: ['Weight', `${count(load.weight)} lb against 31,500 lb`],
     pickup: ['Pickup in ' + p.name, nearby(p)],
     delivery: ['Delivery in ' + d.name, nearby(d)],
     lane: ['This lane', seen ? `Learned from ${count(seen)} load${seen > 1 ? 's' : ''}` : 'Never seen, so no adjustment'],
-    market: ['Market index', 'Average for the day, stronger on long hauls'],
-    trend: ['Steady trend', 'About 0.6% a month since January 1'],
-    climb: ['Quarter-end climb', month % 3 === 2 ? `Builds through ${FULL[month]}` : 'Only in March, June, September and December'],
+    market: ['Market index', `Index ${model.market_day[load.day].toFixed(2)} on the day`],
+    trend: ['Steady trend', 'About 0.6% a month since January'],
+    climb: ['Quarter-end climb', month % 3 === 2 ? `Builds through ${FULL[month]}` : 'Only in the last month of a quarter'],
   };
   const base = Math.exp(s.base);
   let running = base;
   const spans = STEP_KEYS.map(k => { const from = running; running *= Math.exp(s[k]); return [from, running]; });
   const all = [base, ...spans.flat()], low = Math.min(...all), range = Math.max(...all) - low || 1;
-  const x = v => (v - low) / range * 98 + .5;
+  const x = v => (v - low) / range * 98 + 1;
   $('base-why').textContent = `Dry Van, ${count(load.miles)} miles, January 1`;
   $('base-usd').textContent = usd(base);
+  $('base-tick').style.left = x(base) + '%';
   $('sum-usd').textContent = usd(total);
+  $('sum-tick').style.left = $('sum-link').style.left = x(total) + '%';
   STEP_KEYS.forEach((k, i) => {
     const row = $('step-' + k), [from, to] = spans[i], flat = Math.abs(to - from) < .5, q = sel => row.querySelector(sel);
     q('b').textContent = words[k][0]; q('small').textContent = words[k][1];
     q('u').style.left = x(from) + '%';
-    q('i').style.cssText = `left:${x(Math.min(from, to))}%;width:${Math.abs(x(to) - x(from))}%;background:${flat ? '#a9bcc0' : to > from ? 'var(--up)' : 'var(--down)'}`;
+    q('i').style.cssText = `left:${x(Math.min(from, to))}%;width:${Math.abs(x(to) - x(from))}%;background:${flat ? 'var(--bar)' : to > from ? 'var(--up)' : 'var(--down)'}`;
     q('.pct').textContent = flat ? '0%' : signed((Math.exp(s[k]) - 1) * 100, v => v.toFixed(1)) + '%';
     q('.usd').textContent = flat ? '$0' : signed(to - from, usd);
   });
-  drawTruck();
-  drawMap();
+  yearPrices = DAYS.map(day => priceOf(model, {...load, day}));
+  yearFlat = DAYS.map(day => priceOf(model, {...load, day}, {noDecemberClimb: true}));
+  drawMap(moved);
   drawYear();
+  drawRisk();
 }
 
 // ---- charts ----
@@ -530,111 +525,155 @@ function showTip(svg, x, y, html) {
   tip.style.top = Math.max(0, y - tip.offsetHeight - 14) + 'px';
 }
 const hideTip = svg => { svg.parentNode.querySelector('.tip').style.opacity = 0; };
+const path = (list, x, y, from = 0) => 'M' + list.slice(from).map((v, i) => `${x(from + i).toFixed(1)} ${y(v).toFixed(1)}`).join('L');
+const yAxis = (low, high, y, left, right) => {
+  const step = AXIS_STEPS.find(s => (high - low) / s <= 6) || 2000;
+  let out = '';
+  for (let v = Math.ceil(low / step) * step; v <= high; v += step)
+    out += `<line x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${left - 10}" y="${y(v) + 4.5}" text-anchor="end">${usd(v)}</text>`;
+  return out;
+};
 
-let yearX, yearY, yearPrices = [], yearFlat = [];
+let yearX, yearY;
 function drawYear() {
-  const svg = $('year-chart'), W = svg.clientWidth, H = 380, left = 58, right = 14, top = 38, bottom = 32;
+  const svg = $('year-chart'), W = svg.clientWidth, H = 340, left = 52, right = 14, top = 44, bottom = 30;
   if (!W) return;
-  const days = [...Array(365).keys()];
-  yearPrices = days.map(day => priceOf(model, {...load, day}));
-  yearFlat = days.map(day => priceOf(model, {...load, day}, {noDecemberClimb: true}));
-  const low = Math.min(...yearPrices), high = Math.max(...yearPrices), pad = (high - low) * .1;
+  const low = Math.min(...yearPrices), high = Math.max(...yearPrices), pad = (high - low) * .12 || 1;
+  const monthWidth = (W - left - right) / 12;
   yearX = d => left + d / 364 * (W - left - right);
   yearY = v => top + (high + pad - v) / (high - low + 2 * pad) * (H - top - bottom);
-  const step = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(s => (high - low) / s <= 5) || 2000;
   let out = '';
   for (const m of [2, 5, 8, 11]) {
     const from = yearX(monthStart(m)), to = m < 11 ? yearX(monthStart(m + 1)) : W - right;
-    out += `<rect x="${from}" y="${top}" width="${to - from}" height="${H - top - bottom}" fill="#ffe9d9"/>`;
-    if (W > 560) out += `<text class="dark" x="${(from + to) / 2}" y="${top + 20}" text-anchor="middle" style="fill:#a8400a">Climb</text>`;
+    out += `<rect x="${from}" y="${top}" width="${to - from}" height="${H - top - bottom}" fill="var(--pale)"/>`;
+    if (monthWidth > 52) out += `<text x="${(from + to) / 2}" y="${H - bottom - 10}" text-anchor="middle">Climb</text>`;
   }
-  for (let v = Math.ceil((low - pad) / step) * step; v <= high + pad; v += step)
-    out += `<line x1="${left}" x2="${W - right}" y1="${yearY(v)}" y2="${yearY(v)}" stroke="#14252b" stroke-opacity=".1"/><text x="${left - 10}" y="${yearY(v) + 5}" text-anchor="end">${usd(v)}</text>`;
-  MONTHS.forEach((m, i) => { if (W > 560 || i % 3 === 2) out += `<text x="${(yearX(monthStart(i)) + yearX(i < 11 ? monthStart(i + 1) : 364)) / 2}" y="${H - 8}" text-anchor="middle">${m}</text>`; });
+  out += yAxis(low - pad, high + pad, yearY, left, W - right);
+  MONTHS.forEach((m, i) => { if (monthWidth > 34 || i % 3 === 2) out += `<text x="${(yearX(monthStart(i)) + yearX(i < 11 ? monthStart(i + 1) : 364)) / 2}" y="${H - 8}" text-anchor="middle">${m}</text>`; });
+  for (const day of DAYS.filter(d => d && model.shift_day[d] !== model.shift_day[d - 1])) {
+    out += `<line x1="${yearX(day)}" x2="${yearX(day)}" y1="${yearY(yearPrices[day]) + 6}" y2="${H - bottom}" stroke="var(--slate)" stroke-dasharray="2 4"/>`;
+    if (monthWidth > 74) out += `<text x="${yearX(day) + 7}" y="${H - bottom - 10}">Index jump</text>`;
+  }
   const split = yearX(monthStart(10));
-  out += `<line x1="${split}" x2="${W - right}" y1="${top - 10}" y2="${top - 10}" stroke="var(--ink)" stroke-width="2"/><text class="dark" x="${W - right}" y="${top - 19}" text-anchor="end">Months to predict</text>`;
-  const path = (list, from = 0) => 'M' + list.slice(from).map((v, i) => `${yearX(from + i).toFixed(1)} ${yearY(v).toFixed(1)}`).join('L');
-  out += `<path d="${path(yearPrices)}" fill="none" stroke="var(--sign)" stroke-width="2.6" stroke-linejoin="round"/>`;
-  if ($('no-climb').checked) out += `<path d="${path(yearFlat, monthStart(11))}" fill="none" stroke="var(--up)" stroke-width="2.6" stroke-dasharray="6 4"/>`;
-  out += `<line id="cross" y1="${top}" y2="${H - bottom}" stroke="#7d9196" visibility="hidden"/><circle cx="${yearX(load.day)}" cy="${yearY(yearPrices[load.day])}" r="8" fill="var(--cab)" stroke="#fff" stroke-width="3"/>`;
+  out += `<path d="M${split} 31V26H${W - right}V31" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text class="dark" x="${W - right}" y="17" text-anchor="end">Months to predict</text>`;
+  out += `<path d="${path(yearPrices, yearX, yearY)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+  const cx = yearX(load.day), cy = yearY(yearPrices[load.day]);
+  out += `<line id="cross" y1="${top}" y2="${H - bottom}" stroke="var(--slate)" visibility="hidden"/>
+    <circle cx="${cx}" cy="${cy}" r="6" fill="var(--key)" stroke="var(--ink)" stroke-width="2.5"/>
+    <text class="dark halo" x="${cx + (load.day > 330 ? 2 : load.day < 34 ? -2 : 0)}" y="${cy - 14}" text-anchor="${load.day > 330 ? 'end' : load.day < 34 ? 'start' : 'middle'}">${usd(yearPrices[load.day])}</text>`;
   svg.innerHTML = out;
 }
-const yearDay = e => { const r = $('year-chart').getBoundingClientRect(); return Math.max(0, Math.min(364, Math.round((e.clientX - r.left - 58) / (r.width - 72) * 364))); };
+const yearDay = e => { const r = $('year-chart').getBoundingClientRect(); return Math.max(0, Math.min(364, Math.round((e.clientX - r.left - 52) / (r.width - 66) * 364))); };
 $('year-chart').addEventListener('pointermove', e => {
   const day = yearDay(e), line = $('cross');
   line.setAttribute('x1', yearX(day)); line.setAttribute('x2', yearX(day)); line.setAttribute('visibility', 'visible');
-  const extra = $('no-climb').checked && day >= monthStart(11) ? `<br>${usd(yearFlat[day])} without the climb` : '';
-  showTip($('year-chart'), yearX(day), yearY(yearPrices[day]), `<b>${usd(yearPrices[day])}</b> on ${dayName(day)}${extra}`);
+  showTip($('year-chart'), yearX(day), yearY(yearPrices[day]), `<b>${usd(yearPrices[day])}</b> on ${dayName(day)}`);
 });
 $('year-chart').addEventListener('pointerleave', () => { hideTip($('year-chart')); $('cross').setAttribute('visibility', 'hidden'); });
 $('year-chart').addEventListener('click', e => { load.day = yearDay(e); draw(); });
 
+const SIGNAL = {mid: 164, reach: 112};
 function drawSignal() {
-  const svg = $('signal-chart'), W = svg.clientWidth, H = 330, mid = 156, reach = 118;
+  const svg = $('signal-chart'), W = svg.clientWidth, H = 320, {mid, reach} = SIGNAL;
   if (!W) return;
-  const slot = W / 12, width = Math.min(46, slot - 5);
-  svg.innerHTML = `<rect x="${slot * 10}" width="${slot * 2}" height="${H - 28}" rx="8" fill="#fff"/>` +
-    findings.quote_signal.map((v, i) => {
-      const x = slot * i + (slot - width) / 2, h = Math.max(3, Math.abs(v) * reach), r = Math.min(6, h / 2);
-      const bar = v > 0 ? `M${x} ${mid}v${-(h - r)}q0 ${-r} ${r} ${-r}h${width - 2 * r}q${r} 0 ${r} ${r}v${h - r}z` : `M${x} ${mid}v${h - r}q0 ${r} ${r} ${r}h${width - 2 * r}q${r} 0 ${r} ${-r}v${-(h - r)}z`;
-      return `<path d="${bar}" fill="${Math.abs(v) < .1 ? '#8b9ca2' : v > 0 ? 'var(--down)' : 'var(--up)'}"/><text x="${slot * (i + .5)}" y="${H - 6}" text-anchor="middle" style="font-size:${W < 460 ? 12 : 14}px">${MONTHS[i]}</text>`;
+  const slot = W / 12, width = Math.min(44, slot - 6), q = findings.quote_signal;
+  const value = i => `<text class="dark" x="${Math.max(20, slot * (i + .5))}" y="${q[i] > 0 ? mid - q[i] * reach - 8 : mid - q[i] * reach + 18}" text-anchor="middle">${signed(q[i], v => v.toFixed(2))}</text>`;
+  svg.innerHTML = `<rect x="${slot * 10}" y="26" width="${slot * 2}" height="${H - 56}" rx="10" fill="#fff"/>` +
+    q.map((v, i) => {
+      const x = slot * i + (slot - width) / 2, h = Math.abs(v) * reach, r = Math.min(4, h / 2);
+      const bar = Math.abs(v) < .1 ? `M${x} ${mid - 1.5}h${width}v3h${-width}z`
+        : v > 0 ? `M${x} ${mid}v${-(h - r)}q0 ${-r} ${r} ${-r}h${width - 2 * r}q${r} 0 ${r} ${r}v${h - r}z`
+        : `M${x} ${mid}v${h - r}q0 ${r} ${r} ${r}h${width - 2 * r}q${r} 0 ${r} ${-r}v${-(h - r)}z`;
+      return `<path d="${bar}" fill="${v > 0 ? 'var(--ink)' : 'var(--slate)'}"/><text x="${slot * (i + .5)}" y="${H - 8}" text-anchor="middle"${W < 460 ? ' style="font-size:12px"' : ''}>${MONTHS[i]}</text>`;
     }).join('') +
-    `<line x2="${W}" y1="${mid}" y2="${mid}" stroke="#7d9196"/>
-     <text class="dark" x="2" y="20">Matches the rate per mile</text><text class="dark" x="2" y="${H - 40}">Reversed</text>
-     <text class="dark" x="${slot * 11}" y="${mid - 16}" text-anchor="middle">Noise</text>`;
+    `<line x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--slate)"/>${value(0)}${value(3)}
+     <text class="dark" x="2" y="14">Matches the rate per mile</text><text class="dark" x="2" y="${mid + 24}">Reversed</text>
+     <text class="dark" x="${slot * 11}" y="${mid - 14}" text-anchor="middle">No signal</text>`;
 }
 $('signal-chart').addEventListener('pointermove', e => {
   const r = $('signal-chart').getBoundingClientRect(), i = Math.max(0, Math.min(11, Math.floor((e.clientX - r.left) / r.width * 12)));
   const v = findings.quote_signal[i];
-  showTip($('signal-chart'), r.width / 12 * (i + .5), v > 0 ? 156 - v * 118 : 156, `${FULL[i]}: correlation <b>${signed(v, a => a.toFixed(2))}</b>`);
+  showTip($('signal-chart'), r.width / 12 * (i + .5), v > 0 ? SIGNAL.mid - v * SIGNAL.reach : SIGNAL.mid, `${FULL[i]}: correlation <b>${signed(v, a => a.toFixed(2))}</b>`);
 });
 $('signal-chart').addEventListener('pointerleave', () => hideTip($('signal-chart')));
 
+const RISK_FROM = monthStart(10), DECEMBER = monthStart(11) - RISK_FROM;
+let riskX, riskY;
+function drawRisk() {
+  const svg = $('risk-chart'), W = svg.clientWidth, H = 320, narrow = W < 480, left = 52, right = narrow ? 76 : 122, top = 16, bottom = 30;
+  if (!W) return;
+  const climb = yearPrices.slice(RISK_FROM), flat = yearFlat.slice(RISK_FROM), last = climb.length - 1;
+  const low = Math.min(...climb, ...flat), high = Math.max(...climb, ...flat), pad = (high - low) * .12 || 1;
+  riskX = i => left + i / last * (W - left - right);
+  riskY = v => top + (high + pad - v) / (high - low + 2 * pad) * (H - top - bottom);
+  let out = yAxis(low - pad, high + pad, riskY, left, W - right);
+  for (const [i, name, where] of [[0, 'Nov 1', 'start'], [DECEMBER, 'Dec 1', 'middle'], [last, 'Dec 31', 'end']])
+    out += `<text x="${riskX(i)}" y="${H - 8}" text-anchor="${where}">${name}</text>`;
+  out += `<line x1="${riskX(DECEMBER)}" x2="${riskX(DECEMBER)}" y1="${top}" y2="${H - bottom}" stroke="var(--edge)"/>
+    <path d="${path(flat, riskX, riskY, DECEMBER)}" fill="none" stroke="var(--slate)" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="${path(climb, riskX, riskY)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+  const upper = riskY(climb[last]) + 4, lower = Math.max(riskY(flat[last]) + 4, upper + 40), x = W - right + 10;
+  out += `<text class="dark" x="${x}" y="${upper}">${narrow ? 'Climb' : 'With the climb'}</text><text x="${x}" y="${upper + 17}">${usd(climb[last])}</text>
+    <text class="dark" x="${x}" y="${lower}">${narrow ? 'No climb' : 'Without it'}</text><text x="${x}" y="${lower + 17}">${usd(flat[last])}</text>
+    <line id="risk-cross" y1="${top}" y2="${H - bottom}" stroke="var(--slate)" visibility="hidden"/>`;
+  svg.innerHTML = out;
+}
+$('risk-chart').addEventListener('pointermove', e => {
+  const r = $('risk-chart').getBoundingClientRect(), last = 364 - RISK_FROM;
+  const i = Math.max(0, Math.min(last, Math.round((e.clientX - r.left - riskX(0)) / (riskX(last) - riskX(0)) * last)));
+  const day = RISK_FROM + i, line = $('risk-cross');
+  line.setAttribute('x1', riskX(i)); line.setAttribute('x2', riskX(i)); line.setAttribute('visibility', 'visible');
+  const both = i >= DECEMBER ? `<br>${usd(yearFlat[day])} without the climb` : '';
+  showTip($('risk-chart'), riskX(i), riskY(yearPrices[day]), `<b>${usd(yearPrices[day])}</b> on ${dayName(day)}${both}`);
+});
+$('risk-chart').addEventListener('pointerleave', () => { hideTip($('risk-chart')); $('risk-cross').setAttribute('visibility', 'hidden'); });
+
 // ---- findings ----
-const pic = inner => `<svg viewBox="0 0 240 64" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${inner}</svg>`;
+const pic = inner => `<svg viewBox="0 0 240 56" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${inner}</svg>`;
 const PICS = [
-  pic(`<path d="M4 32H236" stroke="#b4c3c7" stroke-width="2"/>${[88, 100, 108, 117, 124, 133, 142, 152].map(x => `<circle cx="${x}" cy="32" r="7" fill="#7f949b"/>`).join('')}${[14, 226].map(x => `<circle cx="${x}" cy="32" r="7" fill="var(--up)"/><path d="M${x - 11} 21l22 22m0-22l-22 22" stroke="var(--ink)" stroke-width="3"/>`).join('')}`),
-  pic(`<text x="0" y="39" fill="var(--up)">\u221231,400</text><path d="M94 32h30m-9-8l9 8l-9 8" fill="none" stroke="var(--ink)" stroke-width="3"/><text x="138" y="39" fill="var(--ink)">31,400</text>`),
-  pic([0, 1, 2, 3, 4].map(i => `<rect x="${2 + i * 47}" y="14" width="38" height="38" rx="7" ${i === 3 ? 'fill="none" stroke="var(--up)" stroke-width="3" stroke-dasharray="6 5"' : 'fill="#7f949b"'}/>`).join('')),
-  pic(`<path d="M86 32L12 14M86 32L30 54M86 32L156 12M86 32L168 48" stroke="#b4c3c7" stroke-width="3"/>${[[12, 14], [30, 54], [156, 12], [168, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#7f949b"/>`).join('')}<circle cx="86" cy="32" r="11" fill="var(--up)"/>`),
+  pic(`<path d="M4 28H236" stroke="var(--edge)" stroke-width="2"/>${[88, 100, 108, 117, 124, 133, 142, 152].map(x => `<circle cx="${x}" cy="28" r="6.5" fill="var(--slate)"/>`).join('')}${[14, 226].map(x => `<circle cx="${x}" cy="28" r="6.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><path d="M${x - 11} 17l22 22m0-22l-22 22" stroke="var(--ink)" stroke-width="2.5"/>`).join('')}`),
+  pic(`<text x="0" y="35" fill="var(--slate)">\u221231,400</text><path d="M94 28h30m-9-8l9 8l-9 8" fill="none" stroke="var(--ink)" stroke-width="2.5"/><text x="138" y="35" fill="var(--ink)">31,400</text>`),
+  pic([0, 1, 2, 3, 4].map(i => `<rect x="${2 + i * 46}" y="10" width="36" height="36" rx="8" ${i === 3 ? 'fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 5"' : 'fill="var(--bar)"'}/>`).join('')),
+  pic(`<path d="M86 28L12 12M86 28L30 48M86 28L156 10M86 28L168 44" stroke="var(--edge)" stroke-width="2.5"/>${[[12, 12], [30, 48], [156, 10], [168, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="var(--ink)"/>`).join('')}<circle cx="86" cy="28" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`),
 ];
-const both = ([a, b]) => count(a + b);
+const sum = ([a, b]) => a + b;
 $('fixes').innerHTML = [
-  [count(findings.corrupted), 'corrupted rates', `${(findings.corrupted / findings.train_loads * 100).toFixed(1)}% of training loads are priced under half or over double similar loads. Removed from training.`],
-  [both(findings.negative_weight), 'negative weights', 'Sign errors: the sizes match normal weights. The absolute value is used.'],
-  [count(findings.missing_weight[0] + findings.missing_weight[1] + findings.missing_index[0] + findings.missing_index[1]), 'missing values', 'Weight is filled with the median and flagged. Market index is filled with the average for that day.'],
-  [count(findings.new_city_loads), 'loads touching new cities', `Eight cities never appear in training. Priced from their neighbours: ${findings.new_cities['Hidden city priced from neighbours'].toFixed(2)}% error in tests, against ${findings.new_cities['Hidden city priced at the average city'].toFixed(2)}% at the average city.`],
-].map(([n, what, why], i) => `<div>${PICS[i]}<b>${n}</b><strong>${what}</strong><p>${why}</p></div>`).join('');
+  [findings.corrupted, 'corrupted rates', `${(findings.corrupted / findings.train_loads * 100).toFixed(1)}% of training loads are priced under half or over double similar loads. Removed from training.`],
+  [sum(findings.negative_weight), 'negative weights', 'Sign errors: the sizes match normal weights. The absolute value is used.'],
+  [sum(findings.missing_weight) + sum(findings.missing_index), 'missing values', 'Weight is filled with the median and flagged. Market index is filled with the average for that day.'],
+  [findings.new_city_loads, 'loads touching new cities', `Eight cities never appear in training. Priced from their neighbours: ${findings.new_cities['Hidden city priced from neighbours'].toFixed(2)}% error in tests, against ${findings.new_cities['Hidden city priced at the average city'].toFixed(2)}% at the average city.`],
+].map(([n, what, why], i) => `<div>${PICS[i]}<b>${count(n)}</b><strong>${what}</strong><p>${why}</p></div>`).join('');
 
 const average = list => list.reduce((a, b) => a + b, 0) / list.length;
 const final = findings.mape['Structural'];
 $('folds').innerHTML = `<div class="fold head">${MONTHS.slice(0, 10).map(m => `<u>${m}</u>`).join('')}<em>Error</em></div>` +
-  final.map((v, i) => `<div class="fold" role="img" aria-label="Train January to ${FULL[i + 2]}, test ${FULL[i + 3]} and ${FULL[i + 4]}: ${v.toFixed(2)}% error"><span class="bg"></span><span class="tr" style="grid-column:1/${i + 4}">Train</span><span class="te" style="grid-column:${i + 4}/${i + 6}">Test</span><em>${v.toFixed(2)}%</em></div>`).join('');
+  final.map((v, i) => `<div class="fold" role="img" aria-label="Train January to ${FULL[i + 2]}, test ${FULL[i + 3]} and ${FULL[i + 4]}: ${v.toFixed(2)}% error"><span class="tr" style="grid-column:1/${i + 4}">Train</span><span class="te" style="grid-column:${i + 4}/${i + 6}">Test</span><em>${v.toFixed(2)}%</em></div>`).join('');
 $('score').textContent = average(final).toFixed(2) + '%';
 $('tests-foot').textContent = `Average error on correct labels. With the corrupted test labels left in, it is ${findings.mape_all_rows.toFixed(1)}%. Features were chosen on these same tests, so the first figure is slightly optimistic.`;
 
 const MODELS = [
   ['Median rate per mile', 'Simple baseline', 'Median rate per mile', ''],
-  ['LightGBM with quote_signal', 'Trusts the misleading column', 'LightGBM + quote_signal', 'warn'],
+  ['LightGBM with quote_signal', 'Trusts the misleading column', 'LightGBM + quote_signal', ''],
   ['LightGBM', 'Without quote_signal', 'LightGBM', ''],
   ['CatBoost', 'Without quote_signal', 'CatBoost', ''],
   ['Regression + LightGBM', 'No gain on average', 'Structural + LightGBM', ''],
   ['Regression', 'Final model', 'Structural', 'us'],
-].map(([name, small, key, kind]) => [name, small, average(findings.mape[key]), kind]);
+].map(([name, note, key, kind]) => [name, note, average(findings.mape[key]), kind]);
 const worst = Math.max(...MODELS.map(m => m[2]));
-$('model-bars').innerHTML = MODELS.map(([name, small, v, kind]) => `<div class="bar ${kind}"><span>${name}<small>${small}</small></span><div><i style="width:${v / worst * 80}%"></i><b>${v.toFixed(2)}%</b></div></div>`).join('');
+$('model-bars').innerHTML = MODELS.map(([name, note, v, kind]) => `<div class="bar ${kind}"><span>${name}<small>${note}</small></span><div><i style="width:${v / worst * 80}%"></i><b>${v.toFixed(2)}%</b></div></div>`).join('');
 
 const expected = Object.fromEntries(findings.expected.map(([name, ...scores]) => [name, scores]));
-const fork = (kind, title, name, worse) => `<div><div class="sign ${kind}"><div><h3>${title}</h3><b>${expected[name][0].toFixed(1)}%</b><p>${expected[name][2].toFixed(1)}% in December alone. If prices also stop rising after October, ${expected[worse][0].toFixed(1)}% overall.</p></div></div></div>`;
-$('fork').innerHTML = fork('', 'December climbs like September', "The model's assumptions hold", 'Trend stops on October 31') +
-  fork('work', 'December does not climb', 'December has no quarter-end ramp', 'No December ramp and trend stops');
+const holds = expected["The model's assumptions hold"], noClimb = expected['December has no quarter-end ramp'];
+$('pair').innerHTML = `<div><b>${holds[0].toFixed(1)}%</b><p>expected error if December climbs like March, June and September</p></div>
+  <div><b>${noClimb[0].toFixed(1)}%</b><p>if it does not. In December alone: ${noClimb[2].toFixed(1)}%.</p></div>`;
+$('risk-foot').textContent = `For November and December loads with correct labels, simulated with the noise measured in the data. If prices also stop rising after October: ${expected['Trend stops on October 31'][0].toFixed(1)}% and ${expected['No December ramp and trend stops'][0].toFixed(1)}%. The chart shows the load chosen above.`;
 
 draw();
 drawSignal();
 const middle = (place(model.cities[load.pickup])[0] + place(model.cities[load.delivery])[0]) / 2400;
 $('map-scroll').scrollLeft = middle * $('map-scroll').scrollWidth - $('map-scroll').clientWidth / 2;
-const resize = new ResizeObserver(() => { drawYear(); drawSignal(); });
-resize.observe($('year-chart')); resize.observe($('signal-chart'));
+const resize = new ResizeObserver(() => { drawYear(); drawSignal(); drawRisk(); });
+resize.observe($('year-chart')); resize.observe($('signal-chart')); resize.observe($('risk-chart'));
 }
 </script>
 </body>

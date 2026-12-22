@@ -34,20 +34,28 @@ def curve(transformer, coefficients: np.ndarray) -> dict:
     return {"starts": pieces.x[:-1][keep].tolist(), "end": float(high), "pieces": pieces.c[:, keep].T.tolist()}
 
 
-def regional_level(model: StructuralModel, reach: float = 230.0) -> list[list[float]]:
-    """The city effect the model would give a new city at each point of a grid: [lon, lat, effect].
+def regional_level(model: StructuralModel, reach: float = 250.0, step: float = 0.6) -> dict:
+    """The city effect the model would give a new city at each point of a grid.
 
-    Points further than `reach` miles from every known city are left out.
+    Each cell is [column, row, effect x 10,000, closeness x 100]. Closeness falls from 100 at a
+    city to 0 at `reach` miles from the nearest one; points further away are left out.
     """
     cities = model.coordinates[["lat", "lon"]].to_numpy()
-    lat, lon = np.meshgrid(np.arange(24.5, 45.6, 0.62), np.arange(-124.0, -67.0, 0.77), indexing="ij")
-    points = np.column_stack([lat.ravel(), lon.ravel()])
+    shrink = np.cos(np.radians(cities[:, 0].mean()))
+    lat0, lon0, dlat = 24.5, -124.0, round(step * shrink, 4)
+    rows, columns = np.meshgrid(np.arange(int(21.2 / dlat) + 1), np.arange(int(57.0 / step) + 1), indexing="ij")
+    points = np.column_stack([lat0 + rows.ravel() * dlat, lon0 + columns.ravel() * step])
     gap = (points[:, None, :] - cities[None, :, :]) * MILES_PER_DEGREE
-    gap[..., 1] *= np.cos(np.radians(cities[:, 0].mean()))
+    gap[..., 1] *= shrink
     miles = np.hypot(gap[..., 0], gap[..., 1])
     covariance = model.city_spread**2 * np.exp(-miles / model.city_range)
     effect = covariance @ model._city_precision() @ model.city_effects().to_numpy()
-    return [[round(x, 2), round(y, 2), round(e, 4)] for (y, x), e, near in zip(points.tolist(), effect.tolist(), miles.min(axis=1)) if near < reach]
+    cells = [
+        [int(column), int(row), round(level * 1e4), round(100 * (1 - away / reach))]
+        for column, row, level, away in zip(columns.ravel(), rows.ravel(), effect, miles.min(axis=1))
+        if away < reach
+    ]
+    return {"lon0": lon0, "lat0": lat0, "dlon": step, "dlat": dlat, "cells": cells}
 
 
 def model_payload(model: StructuralModel, market: pd.DataFrame) -> dict:
