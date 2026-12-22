@@ -141,6 +141,25 @@ def audit_shift(train: pd.DataFrame, valid: pd.DataFrame) -> None:
 # --------------------------------------------------------------------------
 # 3. quote_signal
 # --------------------------------------------------------------------------
+def quote_signal_by_month(train: pd.DataFrame, valid: pd.DataFrame) -> pd.DataFrame:
+    """Correlation of quote_signal with an estimated rate per mile, for all twelve months.
+
+    November and December have no labels, so the rate per mile is estimated from lane,
+    distance, equipment and weight, and the same measurement is used for every month.
+    """
+    features = ["distance", "equipment_code", "weight_abs", "pickup_lat", "pickup_lon", "delivery_lat", "delivery_lon"]
+    train_f, valid_f = add_basic_features(train), add_basic_features(valid)
+    clean_f = train_f[~flag_label_outliers(train)]
+    model = HistGradientBoostingRegressor(max_iter=300, random_state=0).fit(clean_f[features], np.log(clean_f["rpm"]))
+    both = pd.concat([train_f, valid_f], ignore_index=True)
+    both["estimated_rpm"] = model.predict(both[features])
+    rows = []
+    for month, group in both.groupby(both["date"].dt.month):
+        rows.append({"month": month, "corr": spearman(group["quote_signal"], group["estimated_rpm"]),
+                     "mean": group["quote_signal"].mean(), "std": group["quote_signal"].std()})
+    return pd.DataFrame(rows)
+
+
 def audit_quote_signal(train: pd.DataFrame, valid: pd.DataFrame) -> None:
     section("3. QUOTE_SIGNAL IS UNSTABLE, AND IS NOISE IN THE VALIDATION PERIOD")
     clean = train[~flag_label_outliers(train)]
@@ -153,20 +172,7 @@ def audit_quote_signal(train: pd.DataFrame, valid: pd.DataFrame) -> None:
         print(f"  {month:>5}  {spearman(group['quote_signal'], group['rpm']):+.2f}   "
               f"quote_signal = {slope:+.2f} x rate/mile {intercept:+.2f}     {spread:.3f}")
 
-    # Label-free check, so the same measurement exists for November and December:
-    # estimate rate per mile from features that never change meaning, then see
-    # whether quote_signal still lines up with that estimate.
-    features = ["distance", "equipment_code", "weight_abs", "pickup_lat", "pickup_lon", "delivery_lat", "delivery_lon"]
-    train_f, valid_f = add_basic_features(train), add_basic_features(valid)
-    clean_f = train_f[~flag_label_outliers(train)]
-    model = HistGradientBoostingRegressor(max_iter=300, random_state=0).fit(clean_f[features], np.log(clean_f["rpm"]))
-    both = pd.concat([train_f, valid_f], ignore_index=True)
-    both["estimated_rpm"] = model.predict(both[features])
-    rows = []
-    for month, group in both.groupby(both["date"].dt.month):
-        rows.append({"month": month, "corr": spearman(group["quote_signal"], group["estimated_rpm"]),
-                     "mean": group["quote_signal"].mean(), "std": group["quote_signal"].std()})
-    monthly = pd.DataFrame(rows)
+    monthly = quote_signal_by_month(train, valid)
     print("\nSame check without labels (quote_signal vs rate per mile estimated from lane, distance, equipment, weight):")
     print("  month   corr    quote_signal mean / std")
     for row in monthly.itertuples():
@@ -241,7 +247,7 @@ def audit_time_structure(train: pd.DataFrame, valid: pd.DataFrame) -> None:
     print("  weekly cycle Mon..Sun: " + " ".join(f"{value:+.2f}" for value in weekly_cycle))
     for date, size in jumps[jumps.abs() > 0.05].items():
         # two days before vs days +1..+3 (two, so the Oct shift is not mixed with the Sep 30 reset)
-        one_day = pd.Timedelta(days=1)
+        one_day = pd.DateOffset(days=1)
         before = daily.loc[date - 2 * one_day : date - one_day].mean().mean()
         after = daily.loc[date + one_day : date + 3 * one_day].mean().mean()
         print(f"  sudden shift on {date:%Y-%m-%d}: index {size:+.2f}; price level moved a further {after - before:+.1f}% beyond the usual index effect")
@@ -254,7 +260,7 @@ def audit_time_structure(train: pd.DataFrame, valid: pd.DataFrame) -> None:
     axis.annotate("ramp through each\nquarter-end month", xy=(pd.Timestamp("2025-06-24"), daily["Flatbed"].loc["2025-06-24"]),
                   xytext=(pd.Timestamp("2025-04-22"), 11.3), fontsize=9, color=MUTED,
                   arrowprops={"arrowstyle": "-", "color": MUTED, "linewidth": 0.8})
-    axis.set_xlim(daily.index[0], daily.index[-1] + pd.Timedelta(days=3))
+    axis.set_xlim(daily.index[0], daily.index[-1] + pd.DateOffset(days=3))
     axis.xaxis.set_major_locator(mdates.MonthLocator())
     axis.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
     axis.set_ylabel("% above own January average", color=MUTED)

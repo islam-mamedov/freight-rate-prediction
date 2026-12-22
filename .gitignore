@@ -4,7 +4,7 @@ __pycache__/
 .DS_Store
 catboost_info/
 
-# Spotter's assessment material is not republished here; see README for where to put it.
+# Spotter's data and instructions are not republished here; the README says where to put them.
 /data/train_test.csv
 /data/validation.csv
 /data/validation_predictions_template.csv

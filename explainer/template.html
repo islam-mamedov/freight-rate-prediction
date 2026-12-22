@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freight rate explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--deep:#064a56;--deeper:#043a44;--ink:#12262b;--muted:#53656a;--line:#d5dfe1;--pale:#edf4f4;--up:#d9530f;--down:#1f74d4;--spark:#ff9d5c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:48px;scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,3.6vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(27px,2.9vw,38px);line-height:1.12;font-weight:800;letter-spacing:-.01em;max-width:28ch;text-wrap:balance}
+.band{padding:clamp(40px,5vw,76px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{max-width:66ch;margin-top:12px;color:var(--muted)}
+.pale{background:var(--pale)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px clamp(28px,5vw,72px);align-items:start}
+nav{position:sticky;top:0;z-index:5;background:var(--deeper);color:#fff;padding:0 max(5vw,16px)}
+nav div{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#d3e6e8;text-decoration:none;font-size:15px;font-weight:600;line-height:48px}
+nav a:hover{color:#fff}
+:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+
+/* pricing tool */
+#price{background:var(--deep);color:#fff;padding-top:clamp(28px,3.4vw,48px);padding-bottom:clamp(28px,3vw,44px)}
+.tool{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:28px clamp(24px,4vw,56px);align-items:center}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+label{display:block;font-size:14px;font-weight:600;color:#c4dcdf}
+.wide{grid-column:1/-1}
+select,input[type=number],input[type=date]{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:0;border-radius:6px;background:#fff;color:var(--ink);font:600 16px Overpass,"Helvetica Neue",Arial,sans-serif}
+input[type=range]{display:block;width:100%;height:32px;margin:4px 0 0;accent-color:var(--spark)}
+label output{float:right;color:#fff}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;border-radius:6px;overflow:hidden}
+fieldset label{position:relative;text-align:center;line-height:46px;font-size:16px;color:#fff;background:var(--deeper);cursor:pointer}
+fieldset input{position:absolute;inset:0;opacity:0;cursor:pointer}
+fieldset label:has(:checked){background:#fff;color:var(--deep)}
+fieldset label:has(:focus-visible){outline:3px solid var(--spark);outline-offset:-3px}
+#rate{font-size:clamp(60px,7vw,92px);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.total{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:flex-end;margin-top:22px}
+#per{padding-bottom:9px;color:#c4dcdf;font-size:16px;line-height:1.35}
+.map svg{display:block;width:100%;height:auto;overflow:visible}
+.city{cursor:pointer}
+.city circle{stroke:var(--deep);stroke-width:1.5}
+.city text{fill:#d3e6e8;font-size:13px;pointer-events:none;opacity:0}
+.city:hover text,.city:focus text{opacity:1}
+#chosen{pointer-events:none}#chosen circle{stroke:#fff;stroke-width:3}
+#chosen text{fill:#fff;font-size:18px;font-weight:800;paint-order:stroke;stroke:var(--deep);stroke-width:6px;stroke-linejoin:round}
+.city text{paint-order:stroke;stroke:var(--deep);stroke-width:5px;stroke-linejoin:round}
+.route{fill:none;stroke:var(--spark);stroke-width:4;stroke-linecap:round}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;color:#c4dcdf;font-size:14px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+#note{margin-top:12px;font-size:15px;color:#ffd9bf;min-height:1.5em}
+
+/* price steps */
+.steps{list-style:none;margin:28px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr) 66px 78px;gap:20px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.steps b{display:block;font-weight:600;line-height:1.3}
+.steps small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
+.steps .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.steps .usd{font-weight:600}
+.rail{position:relative;height:22px}
+.rail i{position:absolute;top:0;height:22px;min-width:3px;border-radius:3px}
+.rail u{position:absolute;top:-23px;height:23px;width:1px;background:#9fb0b4}
+.steps li:first-child,.steps li:last-child{border-top:2px solid var(--ink)}
+.steps li:last-child .usd,.steps li:first-child .usd{font-size:21px;font-weight:800}
+
+/* charts */
+.chart{position:relative;margin-top:26px}
+.chart svg{display:block;width:100%;touch-action:pan-y}
+.chart text{font-size:14px;fill:var(--muted)}
+.chart text.dark{fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;padding:7px 11px;border-radius:6px;background:var(--ink);color:#fff;font-size:14px;line-height:1.4;white-space:nowrap;opacity:0}
+.check{display:inline-flex;gap:10px;align-items:center;min-height:44px;margin-top:8px;color:var(--ink);font-size:16px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--deep)}
+.fixes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(20px,3vw,44px);margin-top:36px}
+.fixes b{display:block;font-size:34px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.fixes strong{display:block;margin:2px 0 4px;line-height:1.35}
+.fixes p{font-size:16px;line-height:1.45;color:var(--muted)}
+.folds{margin-top:28px;display:grid;gap:7px}
+.fold{display:grid;grid-template-columns:repeat(10,minmax(0,1fr)) 92px;gap:3px;align-items:center}
+.fold span{height:38px;border-radius:3px;background:#e3ebec}
+.fold .tr{background:var(--deep)}.fold .te{background:var(--up)}
+.fold em{font-style:normal;text-align:right;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.fold.head span{height:auto;background:none;text-align:center;font-size:14px;color:var(--muted)}
+.fold.head em{font-size:14px;font-weight:400;color:var(--muted)}
+.swatch{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:14px;font-size:15px;color:var(--muted)}
+.swatch i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-2px}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:4px 18px;align-items:center}
+.bar small{display:block;color:var(--muted);font-size:14px;line-height:1.3}
+.bar div{display:flex;align-items:center;gap:10px}
+.bar i{height:26px;border-radius:0 4px 4px 0;background:#a9bcc0;flex:none}
+.bar b{font-variant-numeric:tabular-nums}
+.bar.us i{background:var(--deep)}.bar.us span{font-weight:800}.bar.warn i{background:var(--up)}
+.foot{margin-top:18px;font-size:15px;color:var(--muted);max-width:70ch}
+#risk{background:var(--deep);color:#fff}
+#risk .lead,#risk .foot,#risk .bar small{color:#c4dcdf}
+#risk .bar i{background:#8fb9bf}#risk .bar.warn i{background:var(--spark)}
+@media(max-width:940px){
+ .tool,.split{grid-template-columns:minmax(0,1fr)}
+ .fixes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ .steps li{grid-template-columns:minmax(0,1fr) 62px 74px;gap:6px 10px}
+ .steps .rail{grid-column:1/-1;grid-row:2;height:12px}.rail i{height:12px}.rail u{display:none}
+ .fold{grid-template-columns:repeat(10,minmax(0,1fr)) 62px;gap:2px}.fold.head span{font-size:13px}
+ .bar{grid-template-columns:minmax(0,1fr)}
+ #chosen text{font-size:30px}.city text{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div>
+<a href="#price">Price a load</a><a href="#steps">How it adds up</a><a href="#trap">Data findings</a><a href="#tests">Testing</a><a href="#models">Model choice</a><a href="#risk">December risk</a>
+</div></nav>
+
+<section class="band" id="price"><div class="in tool">
+ <div>
+  <h1>How the model prices a truckload</h1>
+  <form id="load">
+   <label>Pickup<select id="pickup"></select></label>
+   <label>Delivery<select id="delivery"></select></label>
+   <fieldset class="wide" id="equipment" aria-label="Equipment"></fieldset>
+   <label>Date in 2025<input type="date" id="date" min="2025-01-01" max="2025-12-31" value="2025-12-31" required></label>
+   <label>Miles<input type="number" id="miles" min="70" max="3439" step="1" required></label>
+   <label class="wide">Weight <output id="weight-out" for="weight"></output><input type="range" id="weight" min="5000" max="47500" step="500" value="32000"></label>
+  </form>
+  <div class="total" aria-live="polite"><div id="rate"></div><div id="per"></div></div>
+ </div>
+ <div class="map">
+  <svg id="map" viewBox="0 0 1000 610" role="group" aria-label="Map of the 72 cities. Choosing a city sets the pickup, then the delivery."></svg>
+  <div class="key"><span><i style="background:#ffa66b"></i>Loads cost more here</span><span><i style="background:#eef4f4"></i>Average</span><span><i style="background:#7db8f5"></i>Loads cost less here</span><span>Click two cities to set a route</span></div>
+  <p class="foot" style="color:#c4dcdf;margin-top:6px;font-size:14px">Cities sit where the data file puts them, which is not always their real position.</p>
+  <p id="note"></p>
+ </div>
+</div></section>
+
+<section class="band" id="steps"><div class="in">
+ <h2>The price is a base rate plus a few readable steps</h2>
+ <p class="lead">Each step raises or lowers the price by a percentage. The model learned all of them together from about 47,000 clean loads.</p>
+ <ol class="steps" id="step-list"></ol>
+</div></section>
+
+<section class="band pale" id="year"><div class="in">
+ <h2>The same load on every day of 2025</h2>
+ <p class="lead">Prices rise slowly, follow the weekly market index, and climb through the last month of each quarter. The sudden steps on April 16, July 25 and October 3 are jumps in the index. Click a day to price it above.</p>
+ <label class="check"><input type="checkbox" id="no-climb">Show December without its climb</label>
+ <div class="chart"><svg id="year-chart" height="330" role="img" aria-label="Predicted price of the chosen load for each day of 2025"></svg><div class="tip"></div></div>
+</div></section>
+
+<section class="band" id="trap"><div class="in">
+ <div class="split">
+  <div>
+   <h2>The most tempting column stops working when it matters</h2>
+   <p class="lead"><b>quote_signal</b> almost equals the rate per mile in some months and is reversed in others. In November and December, the months to predict, it is noise. I could check that without labels, by comparing it with an estimated rate per mile, so the model does not use it.</p>
+  </div>
+  <div class="chart" style="margin-top:0"><svg id="signal-chart" height="300" role="img" aria-label="Correlation of quote_signal with an estimated rate per mile, by month"></svg><div class="tip"></div></div>
+ </div>
+ <div class="fixes" id="fixes"></div>
+</div></section>
+
+<section class="band pale" id="tests"><div class="in split">
+ <div>
+  <h2>Every test predicts months the model has not seen</h2>
+  <p class="lead">The task is to price the next two months, so each of the six tests does exactly that. A random split would mix future loads into training and make the score look better than it is.</p>
+  <p class="foot" id="tests-foot"></p>
+ </div>
+ <div>
+  <div class="folds" id="folds" style="margin-top:0"></div>
+  <div class="swatch"><span><i style="background:var(--deep)"></i>Training</span><span><i style="background:var(--up)"></i>Test</span></div>
+ </div>
+</div></section>
+
+<section class="band" id="models"><div class="in split">
+ <div>
+  <h2>A readable regression beat the tree models</h2>
+  <p class="lead">Trees cannot extend a trend, or apply a quarter-end climb to a December they have never seen. Adding boosting on top of the regression changed nothing, so it was left out.</p>
+  <p class="foot">Average error (MAPE) over the six tests, on loads with correct labels. LightGBM and CatBoost were not tuned, so their gap is somewhat overstated.</p>
+ </div>
+ <div class="bars" id="model-bars"></div>
+</div></section>
+
+<section class="band" id="risk"><div class="in split">
+ <div>
+  <h2>The main risk is December</h2>
+  <p class="lead">Prices climbed in March, June and September. The data holds no earlier December, so the climb there is an assumption.</p>
+  <p class="foot" id="risk-foot"></p>
+ </div>
+ <div class="bars" id="risk-bars"></div>
+</div></section>
+
+<script id="data" type="application/json">__DATA__</script>
+<script id="pricing">
+// The fitted model. Every step is an addition on log(price), so it multiplies the price.
+function curveAt(curve, x) {
+  let i = curve.starts.length - 1;
+  while (i > 0 && x < curve.starts[i]) i--;
+  const t = x - curve.starts[i], [a, b, c, d] = curve.pieces[i];
+  return ((a * t + b) * t + c) * t + d;
+}
+
+// load: {pickup, delivery, equipment (indexes), miles, weight, day (0 = January 1), index (optional)}
+function priceSteps(model, load, options = {}) {
+  const date = new Date(Date.UTC(2025, 0, 1 + load.day));
+  const month = date.getUTCMonth() + 1;
+  const daysInMonth = new Date(Date.UTC(2025, month, 0)).getUTCDate();
+  const index = load.index ?? model.market_day[load.day];
+  const typicalWeight = 31500;
+  const climb = month % 3 === 0 && !(options.noDecemberClimb && month === 12) ? date.getUTCDate() / daysInMonth : 0;
+  const [ramp1, ramp2] = model.ramp[load.equipment];
+  return {
+    base: model.offset + model.equipment[0] + curveAt(model.distance_curve, Math.log(load.miles))
+      + curveAt(model.weight_curve, typicalWeight) + model.market_index,
+    equipment: model.equipment[load.equipment] - model.equipment[0],
+    weight: curveAt(model.weight_curve, load.weight) - curveAt(model.weight_curve, typicalWeight),
+    pickup: model.cities[load.pickup].effect,
+    delivery: model.cities[load.delivery].effect,
+    lane: model.lane_effect_1e6[load.pickup][load.delivery] / 1e6,
+    market: model.market_index * (index - 1) + model.market_by_distance * (index - 1) * (Math.log(load.miles) - 6.8)
+      + model.market_shift * model.shift_day[load.day],
+    trend: model.years * load.day / 365,
+    climb: ramp1 * climb + ramp2 * climb * climb,
+  };
+}
+
+function priceOf(model, load, options) {
+  return Math.exp(Object.values(priceSteps(model, load, options)).reduce((sum, step) => sum + step, 0));
+}
+</script>
+<script>
+{
+const {model, findings} = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const usd = v => '$' + Math.round(v).toLocaleString('en-US');
+const signed = (v, f) => (v < 0 ? '\u2212' : '+') + f(Math.abs(v));
+const count = v => v.toLocaleString('en-US');
+const dayDate = day => new Date(Date.UTC(2025, 0, 1 + day));
+const dayName = day => FULL[dayDate(day).getUTCMonth()] + ' ' + dayDate(day).getUTCDate();
+const monthStart = m => Math.round((Date.UTC(2025, m, 1) - Date.UTC(2025, 0, 1)) / 864e5);
+const cityIndex = name => model.cities.findIndex(c => c.name === name);
+const load = {pickup: cityIndex('Lexington'), delivery: cityIndex('Fort Wayne'), equipment: 0, miles: 360, weight: 32000, day: 364};
+
+// ---- controls ----
+for (const id of ['pickup', 'delivery']) {
+  $(id).innerHTML = model.cities.map((c, i) => `<option value="${i}">${c.name}${c.known ? '' : ' (new)'}</option>`).join('');
+  $(id).addEventListener('change', e => setRoute(id, +e.target.value));
+}
+$('equipment').innerHTML = model.equipment_names.map((name, i) => `<label><input type="radio" name="equipment" value="${i}" ${i ? '' : 'checked'}>${name}</label>`).join('');
+$('equipment').addEventListener('change', e => { load.equipment = +e.target.value; draw(); });
+$('weight').addEventListener('input', e => { load.weight = +e.target.value; draw(); });
+$('miles').addEventListener('input', e => { if (e.target.checkValidity()) { load.miles = +e.target.value; draw(); } });
+$('miles').addEventListener('change', e => { load.miles = Math.min(3439, Math.max(70, Math.round(+e.target.value) || load.miles)); draw(); });
+$('date').addEventListener('input', e => { if (e.target.checkValidity()) { load.day = Math.round((Date.parse(e.target.value + 'T00:00:00Z') - Date.UTC(2025, 0, 1)) / 864e5); draw(); } });
+$('no-climb').addEventListener('change', drawYear);
+$('load').addEventListener('submit', e => e.preventDefault());
+
+function routeMiles(a, b) {
+  const known = model.lane_miles[a][b] || model.lane_miles[b][a];
+  if (known) return known;
+  const rad = Math.PI / 180, p = model.cities[a], q = model.cities[b];
+  const h = Math.sin((q.lat - p.lat) * rad / 2) ** 2 + Math.cos(p.lat * rad) * Math.cos(q.lat * rad) * Math.sin((q.lon - p.lon) * rad / 2) ** 2;
+  return Math.max(70, Math.round(1.18 * 2 * 3959 * Math.asin(Math.sqrt(h))));  // roads are about 18% longer than a straight line
+}
+
+function setRoute(end, city) {
+  const other = end === 'pickup' ? 'delivery' : 'pickup';
+  if (load[other] === city) load[other] = load[end];
+  load[end] = city;
+  load.miles = routeMiles(load.pickup, load.delivery);
+  draw();
+}
+
+// ---- map ----
+const lats = model.cities.map(c => c.lat), lons = model.cities.map(c => c.lon);
+const west = Math.min(...lons), east = Math.max(...lons), south = Math.min(...lats), north = Math.max(...lats);
+const place = c => [50 + (c.lon - west) / (east - west) * 880, 40 + (north - c.lat) / (north - south) * 530];
+const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
+const cityColour = e => mix([238, 244, 244], e > 0 ? [255, 140, 66] : [92, 165, 242], Math.min(1, Math.abs(e) / .035));
+$('map').innerHTML = '' + model.cities.map((c, i) => {
+  const [x, y] = place(c);
+  return `<g class="city" data-i="${i}" tabindex="0" role="button" aria-label="${c.name}, ${signed(c.effect * 100, v => v.toFixed(1))}%" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="22" style="fill:transparent;stroke:none"/><circle class="dot" r="9" fill="${cityColour(c.effect)}"/><text y="-17" text-anchor="${x < 110 ? 'start' : x > 890 ? 'end' : 'middle'}">${c.name}</text></g>`;
+}).join('') + '<path class="route" id="route" pointer-events="none"/><path id="arrow" d="M-9 -9L11 0L-9 9Z" fill="#ff9d5c" pointer-events="none"/><g id="chosen"></g>';
+let nextEnd = 'pickup';
+function pickCity(g) {
+  if (!g) return;
+  setRoute(nextEnd, +g.dataset.i);
+  nextEnd = nextEnd === 'pickup' ? 'delivery' : 'pickup';
+}
+$('map').addEventListener('click', e => pickCity(e.target.closest('.city')));
+$('map').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickCity(e.target.closest('.city')); } });
+
+function drawMap() {
+  const [a, b] = [load.pickup, load.delivery].map(i => place(model.cities[i]));
+  const bend = Math.min(90, Math.hypot(b[0] - a[0], b[1] - a[1]) * .22);
+  $('route').setAttribute('d', `M${a} Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 - bend} ${b}`);
+  const angle = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+  $('arrow').setAttribute('transform', `translate(${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 - bend / 2}) rotate(${angle})`);
+  // Names go above the northern city and below the southern one, clear of the route.
+  $('chosen').innerHTML = [[load.pickup, a, b], [load.delivery, b, a]].map(([i, [x, y], other]) =>
+    `<circle cx="${x}" cy="${y}" r="13" fill="${cityColour(model.cities[i].effect)}"/><text x="${x}" y="${y > other[1] ? y + 36 : y - 22}" text-anchor="${x < 110 ? 'start' : x > 890 ? 'end' : 'middle'}">${model.cities[i].name}</text>`).join('');
+}
+
+// ---- price and steps ----
+function draw() {
+  const s = priceSteps(model, load), total = priceOf(model, load);
+  const p = model.cities[load.pickup], d = model.cities[load.delivery];
+  $('pickup').value = load.pickup; $('delivery').value = load.delivery;
+  if (+$('miles').value !== load.miles && document.activeElement !== $('miles')) $('miles').value = load.miles;
+  $('date').value = dayDate(load.day).toISOString().slice(0, 10);
+  $('weight-out').textContent = count(load.weight) + ' lb';
+  $('rate').textContent = usd(total);
+  $('per').innerHTML = `$${(total / load.miles).toFixed(2)} a mile<br>${dayName(load.day)}`;
+  const seen = model.lane_loads[load.pickup][load.delivery];
+  const fresh = [p, d].filter(c => !c.known).map(c => c.name);
+  $('note').textContent = fresh.length
+    ? `${fresh.join(' and ')} ${fresh.length > 1 ? 'are' : 'is'} not in the training data, so the price level comes from nearby cities.`
+    : seen ? `${count(seen)} training load${seen > 1 ? 's' : ''} on this lane.` : 'No training loads on this lane, so it gets no lane adjustment.';
+
+  const nearby = c => c.known ? 'Price level of the city' : 'New city, estimated from its neighbours';
+  const month = dayDate(load.day).getUTCMonth();
+  const rows = [
+    [model.equipment_names[load.equipment], load.equipment ? 'Compared with Dry Van' : 'Dry Van is the starting point', s.equipment],
+    ['Weight', `${count(load.weight)} lb, compared with 31,500 lb`, s.weight],
+    ['Pickup in ' + p.name, nearby(p), s.pickup],
+    ['Delivery in ' + d.name, nearby(d), s.delivery],
+    ['This lane', seen ? `Learned from ${count(seen)} loads` : 'Never seen, so no adjustment', s.lane],
+    ['Market index', 'Average for the day, stronger on long hauls', s.market],
+    ['Steady trend', 'About 0.6% a month since January 1', s.trend],
+    ['Quarter-end climb', month % 3 === 2 ? `Builds through ${FULL[month]}` : 'Only in March, June, September and December', s.climb],
+  ];
+  const base = Math.exp(s.base);
+  let running = base;
+  const spans = rows.map(r => { const from = running; running *= Math.exp(r[2]); return [from, running]; });
+  const all = [base, ...spans.flat()], low = Math.min(...all), high = Math.max(...all), range = high - low || 1;
+  const x = v => (v - low) / range * 96 + 1;
+  $('step-list').innerHTML =
+    `<li><span><b>Base rate</b><small>Dry Van, ${count(load.miles)} miles, January 1</small></span><span class="rail"></span><span></span><span class="num usd">${usd(base)}</span></li>` +
+    rows.map(([name, why, effect], i) => {
+      const [from, to] = spans[i], flat = Math.abs(to - from) < .5;
+      const bar = flat ? '#a9bcc0' : effect > 0 ? 'var(--up)' : 'var(--down)';
+      return `<li><span><b>${name}</b><small>${why}</small></span><span class="rail"><u style="left:${x(from)}%"></u><i style="left:${x(Math.min(from, to))}%;width:${Math.abs(x(to) - x(from))}%;background:${bar}"></i></span><span class="num">${flat ? '0%' : signed((Math.exp(effect) - 1) * 100, v => v.toFixed(1)) + '%'}</span><span class="num usd">${flat ? '$0' : signed(to - from, usd)}</span></li>`;
+    }).join('') +
+    `<li><span><b>Predicted price</b></span><span class="rail"><u style="left:${x(total)}%"></u></span><span></span><span class="num usd">${usd(total)}</span></li>`;
+  drawMap();
+  drawYear();
+}
+
+// ---- charts ----
+function showTip(svg, x, y, html) {
+  const tip = svg.parentNode.querySelector('.tip');
+  tip.innerHTML = html;
+  tip.style.opacity = 1;
+  tip.style.left = Math.max(0, Math.min(svg.clientWidth - tip.offsetWidth, x - tip.offsetWidth / 2)) + 'px';
+  tip.style.top = Math.max(0, y - tip.offsetHeight - 14) + 'px';
+}
+const hideTip = svg => { svg.parentNode.querySelector('.tip').style.opacity = 0; };
+
+let yearX, yearY, yearPrices = [], yearFlat = [];
+function drawYear() {
+  const svg = $('year-chart'), W = svg.clientWidth, H = 330, left = 56, right = 14, top = 26, bottom = 30;
+  if (!W) return;
+  const days = [...Array(365).keys()];
+  yearPrices = days.map(day => priceOf(model, {...load, day}));
+  yearFlat = days.map(day => priceOf(model, {...load, day}, {noDecemberClimb: true}));
+  const low = Math.min(...yearPrices), high = Math.max(...yearPrices), pad = (high - low) * .08;
+  yearX = d => left + d / 364 * (W - left - right);
+  yearY = v => top + (high + pad - v) / (high - low + 2 * pad) * (H - top - bottom);
+  const step = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(s => (high - low) / s <= 5) || 2000;
+  let out = `<rect x="${yearX(monthStart(10))}" y="${top}" width="${W - right - yearX(monthStart(10))}" height="${H - top - bottom}" fill="#d9e7e8"/>`;
+  for (let v = Math.ceil((low - pad) / step) * step; v <= high + pad; v += step)
+    out += `<line x1="${left}" x2="${W - right}" y1="${yearY(v)}" y2="${yearY(v)}" stroke="#d0dcde"/><text x="${left - 8}" y="${yearY(v) + 5}" text-anchor="end">${usd(v)}</text>`;
+  MONTHS.forEach((m, i) => { if (W > 560 || i % 3 === 0) out += `<text x="${(yearX(monthStart(i)) + yearX(i < 11 ? monthStart(i + 1) : 364)) / 2}" y="${H - 8}" text-anchor="middle">${m}</text>`; });
+  out += `<text class="dark" x="${W - right}" y="16" text-anchor="end">Months to predict</text>`;
+  const path = (list, from = 0) => 'M' + list.slice(from).map((v, i) => `${yearX(from + i).toFixed(1)} ${yearY(v).toFixed(1)}`).join('L');
+  const flat = $('no-climb').checked;
+  out += `<path d="${path(yearPrices)}" fill="none" stroke="var(--deep)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if (flat) out += `<path d="${path(yearFlat, monthStart(11))}" fill="none" stroke="var(--up)" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+  const cx = yearX(load.day), cy = yearY(yearPrices[load.day]);
+  out += `<line id="cross" y1="${top}" y2="${H - bottom}" stroke="#7d9196" visibility="hidden"/><circle cx="${cx}" cy="${cy}" r="7" fill="var(--up)" stroke="#fff" stroke-width="2"/>`;
+  svg.innerHTML = out;
+}
+const yearDay = e => { const r = $('year-chart').getBoundingClientRect(); return Math.max(0, Math.min(364, Math.round((e.clientX - r.left - 56) / (r.width - 70) * 364))); };
+$('year-chart').addEventListener('pointermove', e => {
+  const day = yearDay(e), line = $('cross');
+  line.setAttribute('x1', yearX(day)); line.setAttribute('x2', yearX(day)); line.setAttribute('visibility', 'visible');
+  const extra = $('no-climb').checked && day >= monthStart(11) ? `<br>${usd(yearFlat[day])} without the climb` : '';
+  showTip($('year-chart'), yearX(day), yearY(yearPrices[day]), `<b>${usd(yearPrices[day])}</b> on ${dayName(day)}${extra}`);
+});
+$('year-chart').addEventListener('pointerleave', () => { hideTip($('year-chart')); $('cross').setAttribute('visibility', 'hidden'); });
+$('year-chart').addEventListener('click', e => { load.day = yearDay(e); draw(); });
+
+function drawSignal() {
+  const svg = $('signal-chart'), W = svg.clientWidth, H = 300, mid = 142, reach = 108;
+  if (!W) return;
+  const slot = W / 12, width = Math.min(44, slot - 4);
+  svg.innerHTML = `<rect x="${slot * 10}" width="${slot * 2}" height="${H - 26}" fill="var(--pale)"/>` +
+    findings.quote_signal.map((v, i) => {
+      const x = slot * i + (slot - width) / 2, h = Math.max(2, Math.abs(v) * reach);
+      return `<rect x="${x}" y="${v > 0 ? mid - h : mid}" width="${width}" height="${h}" rx="3" fill="${v > 0 ? 'var(--down)' : 'var(--up)'}"/>
+        <text x="${slot * (i + .5)}" y="${H - 6}" text-anchor="middle" style="font-size:${W < 460 ? 12 : 14}px">${MONTHS[i]}</text>`;
+    }).join('') +
+    `<line x2="${W}" y1="${mid}" y2="${mid}" stroke="#7d9196"/>
+     <text class="dark" x="2" y="18">Matches the rate per mile</text><text class="dark" x="2" y="${H - 36}">Reversed</text>
+     <text class="dark" x="${slot * 11}" y="${mid - 14}" text-anchor="middle">Noise</text>`;
+}
+$('signal-chart').addEventListener('pointermove', e => {
+  const r = $('signal-chart').getBoundingClientRect(), i = Math.max(0, Math.min(11, Math.floor((e.clientX - r.left) / r.width * 12)));
+  const v = findings.quote_signal[i];
+  showTip($('signal-chart'), r.width / 12 * (i + .5), v > 0 ? 142 - v * 108 : 142, `${FULL[i]}: correlation <b>${signed(v, a => a.toFixed(2))}</b>`);
+});
+$('signal-chart').addEventListener('pointerleave', () => hideTip($('signal-chart')));
+
+// ---- findings ----
+const both = ([a, b]) => count(a + b);
+$('fixes').innerHTML = [
+  [count(findings.corrupted), 'corrupted rates', `${(findings.corrupted / findings.train_loads * 100).toFixed(1)}% of training loads are priced under half or over double similar loads. Removed from training.`],
+  [both(findings.negative_weight), 'negative weights', 'Sign errors: the sizes match normal weights. The absolute value is used.'],
+  [count(findings.missing_weight[0] + findings.missing_weight[1] + findings.missing_index[0] + findings.missing_index[1]), 'missing values', 'Weight is filled with the median and flagged. Market index is filled with the average for that day.'],
+  [count(findings.new_city_loads), 'loads touching new cities', `Eight cities never appear in training. Priced from their neighbours: ${findings.new_cities['Hidden city priced from neighbours'].toFixed(2)}% error in tests, against ${findings.new_cities['Hidden city priced at the average city'].toFixed(2)}% at the average city.`],
+].map(([n, what, why]) => `<div><b>${n}</b><strong>${what}</strong><p>${why}</p></div>`).join('');
+
+const average = list => list.reduce((a, b) => a + b, 0) / list.length;
+const final = findings.mape['Structural'];
+$('folds').innerHTML = `<div class="fold head">${MONTHS.slice(0, 10).map(m => `<span>${m}</span>`).join('')}<em>Error</em></div>` +
+  final.map((v, i) => `<div class="fold" role="img" aria-label="Train January to ${FULL[i + 2]}, test ${FULL[i + 3]} and ${FULL[i + 4]}: ${v.toFixed(2)}% error">${[...Array(10).keys()].map(m => `<span class="${m < i + 3 ? 'tr' : m < i + 5 ? 'te' : ''}"></span>`).join('')}<em>${v.toFixed(2)}%</em></div>`).join('');
+$('tests-foot').textContent = `The average error is ${average(final).toFixed(2)}% on correct labels. With the corrupted test labels left in, it is ${findings.mape_all_rows.toFixed(1)}%. Features were chosen on these same tests, so the first figure is slightly optimistic.`;
+
+const bars = (id, rows) => {
+  const top = Math.max(...rows.map(r => r[2]));
+  $(id).innerHTML = rows.map(([name, small, v, kind, digits]) => `<div class="bar ${kind}"><span>${name}<small>${small}</small></span><div><i style="width:${v / top * 82}%"></i><b>${v.toFixed(digits)}%</b></div></div>`).join('');
+};
+bars('model-bars', [
+  ['Median rate per mile', 'Simple baseline', 'Median rate per mile', ''],
+  ['LightGBM with quote_signal', 'Trusts the misleading column', 'LightGBM + quote_signal', 'warn'],
+  ['LightGBM', 'Without quote_signal', 'LightGBM', ''],
+  ['CatBoost', 'Without quote_signal', 'CatBoost', ''],
+  ['Regression + LightGBM', 'No gain on average', 'Structural + LightGBM', ''],
+  ['Regression', 'Final model', 'Structural', 'us'],
+].map(([name, small, key, kind]) => [name, small, average(findings.mape[key]), kind, 2]));
+
+const LABELS = {"The model's assumptions hold": ['December climbs like other quarter-ends', ''], 'Trend stops on October 31': ['Prices stop rising after October', ''], 'December has no quarter-end ramp': ['December does not climb', 'warn'], 'No December ramp and trend stops': ['Neither happens', 'warn']};
+bars('risk-bars', findings.expected.slice().sort((a, b) => a[1] - b[1]).map(([name, overall, , december]) => [LABELS[name][0], `December alone: ${december.toFixed(1)}%`, overall, LABELS[name][1], 1]));
+$('risk-foot').textContent = 'Expected error on November and December loads with correct labels, simulated with the noise measured in the data.';
+
+draw();
+drawSignal();
+const resize = new ResizeObserver(() => { drawYear(); drawSignal(); });
+resize.observe($('year-chart')); resize.observe($('signal-chart'));
+}
+</script>
+</body>
+</html>

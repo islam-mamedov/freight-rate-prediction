@@ -12,7 +12,8 @@ way March, June and September did, and about 1.8% if they do not. Both figures a
 correct labels. 1.4% of the training rates are corrupted; with rows like those left in,
 the backtest error is 3.6%.
 
-The full write-up is in [report/report.pdf](report/report.pdf).
+The full write-up is in [report/report.pdf](report/report.pdf). To see how the model builds a
+price, open `docs/index.html` in a browser: pick a load and every effect is shown.
 
 ## Run it
 
@@ -30,7 +31,8 @@ python score.py --predictions validation_predictions.csv --december-predictions 
 ```
 
 The backtest and the tests also need LightGBM, which on macOS requires
-`brew install libomp`. The tests read the data files, so copy those in first.
+`brew install libomp`. The tests read the data files, so copy those in first. One test runs
+the interactive page's code with Node and is skipped if Node is not installed.
 
 Optional:
 
@@ -40,6 +42,7 @@ python -m src.stress       # tests the assumptions behind the Nov-Dec forecast
 python -m pytest -q        # checks cleaning, model and output files
 python eda/audit.py        # reproduces the data findings and figures
 python report/build_report.py   # rebuilds the PDF report from results/
+python -m explainer.build  # rebuilds the interactive page, docs/index.html
 ```
 
 ## How it works
@@ -64,5 +67,6 @@ python report/build_report.py   # rebuilds the PDF report from results/
 | `results/` | Backtest and stress-test tables |
 | `eda/` | Data audit, its output and figures |
 | `report/` | PDF report and the script that builds it |
-| `docs/` | Audit and plan, results, Spotter's original readme |
+| `docs/` | Data findings, model results and the interactive explainer |
+| `explainer/` | Template and script that build `docs/index.html` |
 | `tests/` | Automated checks |

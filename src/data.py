@@ -1,6 +1,6 @@
 """Loading, cleaning and feature preparation.
 
-All cleaning rules come from the audit in docs/01_audit_and_plan.md.
+The reasons for each cleaning rule are in docs/data_findings.md.
 """
 from __future__ import annotations
 

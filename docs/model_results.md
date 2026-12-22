@@ -1,4 +1,4 @@
-# Step 2: model results
+# Model results
 
 Reproduce with `python -m src.backtest` and `python -m src.stress`.
 Tables are saved in `results/`.
@@ -23,10 +23,8 @@ the test period and predicts the next two months.
   median error 1.04%, bias -0.1%.
 - With the corrupted test labels left in: MAPE 3.6%, MAE $82, RMSE $614. Those
   1.4% of rows cannot be predicted by any model and dominate RMSE.
-- Each load carries about 1.42% random noise (the audit's 1.3% was measured on the
-  same rows the model was fitted to, so it was slightly low), so about 1.18% is the best possible
+- Each load carries about 1.42% random noise, which makes about 1.18% the best possible
   score on Sep-Oct. The model scores 1.19%.
-
 - Features were chosen on these same six splits, so 1.22% is slightly optimistic, by
   at most about 0.04 points given the noise floor. There is no untouched hold-out.
 - LightGBM and CatBoost were not tuned, so the gap to them is somewhat overstated.
@@ -34,19 +32,19 @@ the test period and predicts the next two months.
 - The model uses `validation.csv` features (each day's average market index and the new
   cities' coordinates). It never uses labels from the test period.
 
-## What changed since the plan
+## Modelling choices
 
-1. **Market shifts became a feature.** The market index jumped on Apr 16, Jul 25 and
+1. **Market shifts are a feature.** The market index jumped on Apr 16, Jul 25 and
    Oct 3, and prices moved more than the index alone explains. The size of each jump
    can be read from the index, which is also available for Nov-Dec, so it is a fair
-   feature. It fixed the weakest split (Jul-Aug: 1.73% to 1.20%), using an effect
+   feature. It cut the error on Jul-Aug from 1.73% to 1.20%, using an effect
    learned from the April jump only.
 2. **Long hauls react more to the market.** Boosting on top of the structural model
    first gave a small gain on every split. Tracing it led to one effect, market index
    times distance. Adding that single term gave the same gain.
-3. **Boosting was dropped.** With that term in place it no longer helps on every
-   split, which was the rule set in the plan. After the first split the differences
-   are about 0.001 in either direction.
+3. **No boosting in the final model.** With that term in place, boosting no longer helps
+   on every split. After the first split the differences are about 0.001 in either
+   direction.
 
 ## New cities
 
