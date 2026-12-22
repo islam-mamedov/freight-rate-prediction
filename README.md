@@ -13,7 +13,8 @@ correct labels. 1.4% of the training rates are corrupted; with rows like those l
 the backtest error is 3.6%.
 
 The full write-up is in [report/report.pdf](report/report.pdf). To see how the model builds a
-price, open `docs/index.html` in a browser: pick a load and every effect is shown.
+price, open the [interactive page](https://islam-mamedov.github.io/freight-rate-prediction/):
+pick a load and every effect is shown.
 
 ## Run it
 
