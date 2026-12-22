@@ -34,15 +34,15 @@ the test period and predicts the next two months.
 
 ## Modelling choices
 
-1. **Market shifts are a feature.** The market index jumped on Apr 16, Jul 25 and
+1. I added a feature for market shifts. The market index jumped on Apr 16, Jul 25 and
    Oct 3, and prices moved more than the index alone explains. The size of each jump
    can be read from the index, which is also available for Nov-Dec, so it is a fair
    feature. It cut the error on Jul-Aug from 1.73% to 1.20%, using an effect
    learned from the April jump only.
-2. **Long hauls react more to the market.** Boosting on top of the structural model
-   first gave a small gain on every split. Tracing it led to one effect, market index
+2. Long hauls react more to the market. Boosting on top of the structural model
+   first gave a small gain on every split. I traced it to one effect, market index
    times distance. Adding that single term gave the same gain.
-3. **No boosting in the final model.** With that term in place, boosting no longer helps
+3. The final model has no boosting. With that term in place, boosting no longer helps
    on every split. After the first split the differences are about 0.001 in either
    direction.
 
@@ -62,8 +62,8 @@ rather than averaged between neighbours. That adds up to about 1% of doubt on 19
 
 ## Assumptions about November and December
 
-**Quarter-end ramp.** Average mispricing in the last ten days of a quarter the model
-had not seen:
+I tested the quarter-end ramp on quarters the model had not seen. This is the average
+mispricing in the last ten days of the quarter:
 
 | Test | Model | Dry Van | Reefer | Flatbed |
 |---|---|---|---|---|
@@ -72,11 +72,9 @@ had not seen:
 | September, learned from March and June | with ramp | +0.1% | +0.2% | -0.1% |
 | September | without ramp | -2.2% | -4.0% | -6.3% |
 
-**Trend.** The fitted slope stayed between 0.55% and 0.63% a month whichever month
-training stopped.
-
-**Market shifts.** The fitted effect stayed between 0.77% and 0.81% per 0.10 of index
-jump. The index shows no jump in Nov-Dec.
+The fitted trend stayed between 0.55% and 0.63% a month whichever month training
+stopped. The fitted market-shift effect stayed between 0.77% and 0.81% per 0.10 of index
+jump, and the index shows no jump in Nov-Dec.
 
 How far the average prediction would move if one of these were wrong:
 

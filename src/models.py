@@ -38,7 +38,7 @@ def _catboost(**overrides) -> CatBoostRegressor:
     return CatBoostRegressor(**{**settings, **overrides})
 
 
-# -- baselines ----------------------------------------------------------------------
+# Baselines
 def simple_median(train, test, coordinates):
     """Median rate per mile for the same equipment and distance band."""
     edges = np.quantile(train["distance"], np.linspace(0, 1, 21))[1:-1]
@@ -62,7 +62,7 @@ def catboost_direct(train, test, coordinates):
     return _catboost().fit(train[features], train["log_rate"]).predict(test[features])
 
 
-# -- structural model, alone and with a boosting stage on what it leaves over ---------
+# The structural model, alone and with a boosting stage on what it leaves over
 def structural_without_shift(train, test, coordinates):
     return StructuralModel(coordinates, time_terms=("market_index", "market_by_distance", "years")).fit(train).predict(test)
 

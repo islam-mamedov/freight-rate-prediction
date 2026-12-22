@@ -67,8 +67,8 @@ def prepare(frame: pd.DataFrame, market: pd.DataFrame, keep_quote_signal: bool =
     """Clean the raw columns and add model features.
 
     quote_signal is dropped: it reverses direction between months and is noise in
-    November and December. Only the backtest keeps it, to show what it does to a
-    model that trusts it.
+    November and December. Only the backtest keeps it, to compare LightGBM with and
+    without it.
     """
     out = frame.copy()
     if not keep_quote_signal:
@@ -89,7 +89,7 @@ def prepare(frame: pd.DataFrame, market: pd.DataFrame, keep_quote_signal: bool =
     out["years"] = (out["date"] - START).dt.days / 365.0
     progress = out["date"].dt.day / out["date"].dt.days_in_month
     out["quarter_end"] = out["date"].dt.month.isin(QUARTER_END_MONTHS).astype(float)
-    out["ramp"] = out["quarter_end"] * progress  # climbs to 1 through Mar, Jun, Sep, Dec; otherwise 0
+    out["ramp"] = out["quarter_end"] * progress  # climbs to 1 through Mar, Jun, Sep and Dec, otherwise 0
 
     if "posted_rate" in out:
         out["log_rate"] = np.log(out["posted_rate"])

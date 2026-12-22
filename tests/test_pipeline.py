@@ -28,7 +28,7 @@ def final():
     return train_final()
 
 
-# -- cleaning -----------------------------------------------------------------------
+# cleaning
 def test_cleaning_leaves_no_gaps_or_negative_weights(prepared):
     for frame in prepared[:2]:
         assert (frame["weight"] > 0).all()
@@ -57,7 +57,7 @@ def test_market_shifts_are_the_three_found_in_the_audit(prepared):
     assert [f"{day:%m-%d}" for day in moves[moves.abs() > 0].index] == ["04-16", "07-25", "10-03"]
 
 
-# -- backtest honesty ---------------------------------------------------------------
+# no leakage from the test period
 def test_backtest_never_trains_on_the_test_period(prepared):
     train, test = split(prepared[0], 7)
     assert train["date"].max() < test["date"].min()
@@ -72,7 +72,7 @@ def test_changing_test_prices_does_not_change_training_data(prepared):
     pd.testing.assert_frame_equal(before, after)
 
 
-# -- model --------------------------------------------------------------------------
+# model
 def test_lane_shortcut_equals_solving_the_full_system(raw, prepared):
     """The fit eliminates lanes algebraically. Check it against the brute-force solution."""
     frame = prepared[0].iloc[::40].reset_index(drop=True)
@@ -90,7 +90,7 @@ def test_lane_shortcut_equals_solving_the_full_system(raw, prepared):
     np.testing.assert_allclose(model.predict(frame), direct, atol=1e-6)
 
 
-def test_unseen_lane_and_city_get_sensible_effects(final):
+def test_unseen_lane_gets_no_effect_and_laredo_is_close_to_texas(final):
     model, _ = final
     effects = model.city_effects()
     assert "Chicago > Laredo" not in model._lane_effect.index
@@ -98,8 +98,8 @@ def test_unseen_lane_and_city_get_sensible_effects(final):
     assert texas.min() - 0.02 < effects["Laredo"] < texas.max() + 0.02  # new city, priced like its neighbours
 
 
-# -- output files -------------------------------------------------------------------
-def test_validation_predictions_are_complete_and_plausible(final, raw):
+# output files
+def test_validation_predictions_cover_every_load(final, raw):
     out = predict_validation(*final)
     assert list(out.columns) == ["load_id", "predicted_rate"]
     assert set(out["load_id"]) == set(raw[1]["load_id"]) and len(out) == 12_000

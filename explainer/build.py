@@ -38,7 +38,7 @@ def regional_level(model: StructuralModel, reach: float = 250.0, step: float = 0
     """The city effect the model would give a new city at each point of a grid.
 
     Each cell is [column, row, effect x 10,000, closeness x 100]. Closeness falls from 100 at a
-    city to 0 at `reach` miles from the nearest one; points further away are left out.
+    city to 0 at `reach` miles from the nearest one. Points further away are left out.
     """
     cities = model.coordinates[["lat", "lon"]].to_numpy()
     shrink = np.cos(np.radians(cities[:, 0].mean()))

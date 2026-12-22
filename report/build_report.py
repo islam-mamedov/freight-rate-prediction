@@ -69,6 +69,7 @@ def build():
     ramp = pd.read_csv(RESULTS / "ramp_check.csv")
     december = pd.read_csv(ROOT / "data" / "december_chart_inputs.csv")["predicted_rate"]
     holds, no_ramp = expected.loc["The model's assumptions hold"], expected.loc["December has no quarter-end ramp"]
+    with_signal, without_signal = average.loc["LightGBM + quote_signal", "mape"], average.loc["LightGBM", "mape"]
 
     names = {"Median rate per mile": "Median rate per mile", "LightGBM + quote_signal": "LightGBM with quote_signal", "LightGBM": "LightGBM", "CatBoost": "CatBoost",
              "Structural, no market shifts": "Structural, no market shifts", "Structural": "Structural (final)", "Structural + LightGBM": "Structural + LightGBM", "Structural + CatBoost": "Structural + CatBoost"}
@@ -79,51 +80,53 @@ def build():
 
     story = [
         Paragraph("Freight rate prediction", TITLE),
-        Paragraph("Machine Learning Engineer assessment · Islam Mamedov", SUB),
+        Paragraph("Islam Mamedov, Machine Learning Engineer assessment", SUB),
         Paragraph("Summary", H),
-        text(f"The final model averages <b>{final['mape']:.2f}% error (MAPE)</b> across six backtests, each trained on the past and tested on the next two months. "
-             f"That is for loads with correct labels. About 1.4% of the training rates are corrupted; with such rows left in the tests, the error is <b>{final['mape_all_rows']:.1f}%</b>, and no model can predict them."),
-        text(f"For November and December I expect about <b>{holds['overall']:.1f}%</b> on correct labels if December prices climb as they did in March, June and September, "
-             f"and about <b>{no_ramp['overall']:.1f}%</b> if they do not. That climb is the main assumption in the forecast."),
+        text(f"My final model has an average error (MAPE) of <b>{final['mape']:.2f}%</b> over six backtests. Each backtest trains on the past and predicts the next two months. "
+             f"This number is for loads with correct labels. About 1.4% of the training rates are corrupted, and no model can predict those. If I leave them in the tests, the error is <b>{final['mape_all_rows']:.1f}%</b>."),
+        text(f"For November and December I expect about <b>{holds['overall']:.1f}%</b> on correct labels if December prices climb the way they did in March, June and September, "
+             f"and about <b>{no_ramp['overall']:.1f}%</b> if they do not. This climb is the biggest assumption I make."),
         Paragraph("1. What the data shows", H),
         table(["Issue", "Training", "Validation", "What I did"], [
-            ["Corrupted rates (under 0.5x or over 2x similar loads; normal ones are within about 20%)", "677 (1.4%)", "Unknown", "Removed from training; tests scored with and without them"],
-            ["Negative weight", "292", "145", "Used the absolute value: sizes match normal weights"],
+            ["Corrupted rates: under 0.5x or over 2x similar loads (normal ones are within about 20%)", "677 (1.4%)", "Unknown", "Removed from training. Tests are scored with and without them"],
+            ["Negative weight", "292", "145", "Took the absolute value. The sizes match normal weights"],
             ["Missing weight", "300", "165", "Filled with a typical weight, plus a flag"],
             ["Missing market_index", "374", "249", "Filled with that day's average"],
             ["Cities not in training", "-", "8 cities, 1,447 loads", "Priced from neighbouring cities"],
         ], [36, 14, 18, 34]),
-        text("<b>quote_signal is not used.</b> In some months it almost equals the rate per mile. In others it is reversed, and in August it is noise. "
-             "Its link to a rate estimated from distance, lane, equipment and weight can be measured without labels, and in November and December that link is zero. A model that trusts it looks good on a random split and fails on the real task."),
+        text("I do not use quote_signal. In some months it almost equals the rate per mile, in others it is reversed, and in August it is noise. "
+             "November and December have no labels, so there I compared it with a rate per mile estimated from distance, lane, equipment and weight. The correlation is zero. "
+             f"In my tests LightGBM gets {with_signal:.2f}% error with this column and {without_signal:.2f}% without it."),
         figure(ROOT / "eda/figures/quote_signal_by_month.png", "Correlation of quote_signal with an estimated rate per mile, by month.", 0.82),
-        text("<b>Prices follow a clear pattern over time:</b> a steady rise of about 0.6% a month, a response to the market index, and a climb through each quarter-end month that resets on the 1st. "
-             "By month end the climb reaches about 3% for Dry Van, 5% for Reefer and 8% for Flatbed."),
+        text("Prices change over time in three ways. They rise about 0.6% a month. They follow the market index. And they climb through the last month of each quarter, then drop back on the 1st. "
+             "By the end of the month the climb is about 3% for Dry Van, 5% for Reefer and 8% for Flatbed."),
         figure(ROOT / "eda/figures/daily_price_level.png", "Each line is relative to that equipment type's own January average.", 0.92),
         Paragraph("2. How I split and validated the data", H),
-        text("The task is to predict two future months, so every test does the same. I used six rolling splits: train on January to March and test on April-May, then add one month at a time, ending with January to August and September-October. "
-             "I did not use a random split. It mixes future loads into training and makes the score look better than it is."),
-        bullets("Corrupted labels are detected from training rows only. Test labels are used only for scoring.",
-                "The model reads features from the period it predicts, such as each day's average market index, because the validation file provides them. It never reads test-period rates.",
-                f"New cities are tested separately by hiding eight cities at a time. Loads touching a hidden city have {cities['Hidden city priced from neighbours']:.2f}% error when it is priced from neighbours, against {cities['Hidden city priced at the average city']:.2f}% at the average city.",
-                "I chose features on these same six splits and kept no untouched hold-out. Random noise puts the best possible score near 1.18%, so this can flatter the result by about 0.04 points at most."),
+        text("The task is to predict two future months, so every test does the same. I used six rolling splits. The first trains on January to March and tests on April and May. "
+             "Each next split adds one month, and the last one trains on January to August and tests on September and October. "
+             "I did not use a random split, because it mixes future loads into training and makes the score look better than it is."),
+        bullets("I find corrupted labels using training rows only. Test labels are used only for scoring.",
+                "The model does read features from the period it predicts, for example each day's average market index, because the validation file gives them. It never reads rates from the test period.",
+                f"I tested new cities separately by hiding eight cities at a time. Loads that touch a hidden city have {cities['Hidden city priced from neighbours']:.2f}% error when the city is priced from its neighbours, and {cities['Hidden city priced at the average city']:.2f}% when it gets the level of the average city.",
+                "I chose the features on these same six splits and kept no separate hold-out. The noise in the data puts the best possible score near 1.18%, so my result can be too optimistic by about 0.04 points at most."),
         Paragraph("3. Model and results", H),
         text("The final model is one penalised regression on the logarithm of the rate. It adds up distance and weight curves, equipment, city, lane, market index (stronger on long hauls), market shifts, a steady trend and the quarter-end climb. "
-             "City effects borrow from nearby cities, and lanes with few loads are pulled towards zero."),
+             "A city's effect is pulled towards the level of nearby cities, and a lane with few loads is pulled towards zero."),
         table(["Error (MAPE, %) by test period", "Apr-May", "May-Jun", "Jun-Jul", "Jul-Aug", "Aug-Sep", "Sep-Oct", "Average"], model_rows, [34, 10, 10, 10, 10, 10, 10, 11], bold=5),
         text(f"Other averages for the final model: MAE ${final['mae']:.0f}, RMSE ${final['rmse']:.0f}, median error {final['median_ape']:.2f}%. With corrupted test labels left in: MAE ${final['mae_all_rows']:.0f}, RMSE ${final['rmse_all_rows']:.0f}."),
-        bullets("<b>Why a regression.</b> Tree models cannot extend a trend, or apply a quarter-end climb to a month they have not seen. The regression can, and each effect can be read and checked.",
-                "<b>Why no boosting.</b> Boosting on top of the regression adds nothing on average. The LightGBM and CatBoost baselines are not tuned, so the gap to them alone is somewhat overstated.",
-                "<b>Market shifts.</b> The market index jumped on April 16, July 25 and October 3, and prices moved with it. Learning the effect from April alone cut the July-August error from "
-                f"{wide.loc['Structural, no market shifts', 7]:.2f}% to {wide.loc['Structural', 7]:.2f}%."),
+        text("I chose a regression because tree models cannot continue a trend, and cannot apply a quarter-end climb to a month they have not seen. The regression can do both, and I can read and check each effect."),
+        text("I also tried boosting on top of the regression. It did not help on average, so I left it out. I did not tune LightGBM and CatBoost, so the real gap between them and my model is probably a bit smaller than the table shows."),
+        text("The market index jumped on April 16, July 25 and October 3, and prices moved with it, so I added a term for these shifts. In the July-August test the model had seen only the April jump, "
+             f"and this term still cut the error from {wide.loc['Structural, no market shifts', 7]:.2f}% to {wide.loc['Structural', 7]:.2f}%."),
         Paragraph("4. How far to trust the November-December forecast", H),
-        text("The quarter-end climb was tested on quarters the model had not seen. The table shows average over- or under-pricing in the last ten days:"),
+        text("I tested the quarter-end climb on quarters the model had not seen. The table shows how much the model over- or under-prices on average in the last ten days of the quarter."),
         table(["Tested on", "Climb learned from", "Model", "Dry Van", "Reefer", "Flatbed"], ramp_rows, [18, 20, 16, 11, 11, 11]),
-        text("What cannot be tested is whether December behaves the same way. The data also contains no Thanksgiving or Christmas. This is the score I would expect on correct labels in each case:"),
+        text("I cannot test whether December behaves the same way. The data also has no Thanksgiving or Christmas in it. The next table shows the error I would expect on correct labels in each case."),
         table(["If the truth is", "Overall", "November", "December"], [[k.replace("ramp", "climb"), *(f"{v:.1f}%" for v in row)] for k, row in expected.iterrows()], [44, 14, 14, 14]),
         KeepTogether([
             Paragraph("5. December prediction chart", H),
-            text(f"Lexington to Fort Wayne, 360 miles, Dry Van, 32,000 lb. The prediction goes from ${december.iloc[0]:,.0f} on December 1 to ${december.iloc[-1]:,.0f} on December 31. The weekly wave comes from the market index; the climb comes from the quarter-end effect and the trend. "
-                 "The chart file has no market index, so each day uses that date's average from the validation file."),
+            text(f"The load is Lexington to Fort Wayne, 360 miles, Dry Van, 32,000 lb. The prediction goes from ${december.iloc[0]:,.0f} on December 1 to ${december.iloc[-1]:,.0f} on December 31. The weekly wave comes from the market index. The climb comes from the quarter-end effect and the trend. "
+                 "The chart file has no market index, so for each day I used that date's average from the validation file."),
             *figure(ROOT / "scorer_results/candidate_december.png", "Chart produced by the provided score.py.", parts=True),
         ]),
     ]

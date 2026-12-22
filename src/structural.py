@@ -36,7 +36,6 @@ class StructuralModel:
     ramp_powers: tuple[int, ...] = (1, 2)
     coefficients: pd.Series = field(init=False, repr=False)
 
-    # -- design -----------------------------------------------------------------
     def _smooth_terms(self, frame: pd.DataFrame, fit: bool = False) -> tuple[np.ndarray, list[str]]:
         if fit:
             self._distance = SplineTransformer(n_knots=10, extrapolation="linear", include_bias=False).fit(frame[["log_distance"]])
@@ -71,7 +70,6 @@ class StructuralModel:
         covariance[np.diag_indices_from(covariance)] += 1e-8
         return np.linalg.inv(covariance)
 
-    # -- fit / predict ----------------------------------------------------------
     def fit(self, frame: pd.DataFrame, target: str = "log_rate") -> "StructuralModel":
         y = frame[target].to_numpy()
         self._offset = y.mean()

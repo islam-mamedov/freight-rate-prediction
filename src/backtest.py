@@ -66,7 +66,7 @@ def score(test: pd.DataFrame, predicted_log: np.ndarray) -> dict[str, float]:
     }
 
 
-# -- worker processes load the data once each -----------------------------------------
+# Worker processes load the data once each.
 _STATE: dict = {}
 
 

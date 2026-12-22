@@ -235,8 +235,8 @@ footer a{margin-left:22px;border-bottom:1px solid #ffffff66;color:#fff;font-size
 <section class="band pale" id="trap"><div class="in">
  <div class="split">
   <div>
-   <h2>The most tempting column stops working when it matters</h2>
-   <p class="lead"><b>quote_signal</b> almost equals the rate per mile in some months and is reversed in others. In November and December, the months to predict, it is noise. I could check that without labels, by comparing it with an estimated rate per mile, so the model does not use it.</p>
+   <h2>quote_signal is noise in the months to predict</h2>
+   <p class="lead">This column almost equals the rate per mile in some months and is reversed in others. In November and December it has no link to the rate. I could check that without labels, by comparing it with an estimated rate per mile, so the model does not use it.</p>
   </div>
   <div class="chart" style="margin-top:0"><svg id="signal-chart" height="320" role="img" aria-label="Correlation of quote_signal with an estimated rate per mile, by month"></svg><div class="tip"></div></div>
  </div>
@@ -334,7 +334,7 @@ const cityIndex = name => model.cities.findIndex(c => c.name === name);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const load = {pickup: cityIndex('Lexington'), delivery: cityIndex('Fort Wayne'), equipment: 0, miles: 360, weight: 32000, day: 364};
 
-// ---- controls ----
+// controls
 for (const id of ['pickup', 'delivery']) {
   $(id).innerHTML = model.cities.map((c, i) => `<option value="${i}">${esc(c.name)}${c.known ? '' : ' (new)'}</option>`).join('');
   $(id).addEventListener('change', e => setRoute(id, +e.target.value));
@@ -383,7 +383,7 @@ $('presets').addEventListener('click', e => {
   newRoute(p[6]);
 });
 
-// ---- map ----
+// map
 const west = -124.6, north = 45.9, perDegree = 1200 / 58.2, stretch = 1 / Math.cos(35.5 * Math.PI / 180);
 const place = c => [(c.lon - west) * perDegree, (north - c.lat) * perDegree * stretch];
 const anchor = x => x < 120 ? 'start' : x > 1080 ? 'end' : 'middle';
@@ -435,7 +435,7 @@ function drawMap(moved) {
     $('route').animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: 600, easing: 'ease-out'});
 }
 
-// ---- price and steps ----
+// price and steps
 const STEP_KEYS = ['equipment', 'weight', 'pickup', 'delivery', 'lane', 'market', 'trend', 'climb'];
 $('step-list').innerHTML = `<li class="end"><span><b>Base rate</b><small id="base-why"></small></span><span class="track"><span class="tick" id="base-tick"></span></span><span></span><span class="n usd" id="base-usd"></span></li>` +
   STEP_KEYS.map(k => `<li id="step-${k}"><span><b></b><small></small></span><span class="track"><u></u><i></i></span><span class="n pct"></span><span class="n usd"></span></li>`).join('') +
@@ -472,7 +472,7 @@ function draw(moved) {
   showRate(total);
   $('rate-text').textContent = 'Predicted price ' + usd(total);
   $('route-name').innerHTML = `<span>${esc(p.name)}</span><svg viewBox="0 0 22 14" role="img" aria-label="to"><path d="M1 7h19M14 1.5L20 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${esc(d.name)}</span>`;
-  $('per').innerHTML = `<b>$${(total / load.miles).toFixed(2)} a mile</b>${count(load.miles)} miles \u00b7 ${esc(kind)} \u00b7 ${count(load.weight)} lb \u00b7 ${dayName(load.day)}`;
+  $('per').innerHTML = `<b>$${(total / load.miles).toFixed(2)} a mile</b>${count(load.miles)} miles, ${esc(kind)}, ${count(load.weight)} lb, ${dayName(load.day)}`;
   $('map-price').textContent = `${p.name} to ${d.name}: ${usd(total)}`;
   const seen = model.lane_loads[load.pickup][load.delivery];
   const fresh = [p, d].filter(c => !c.known).map(c => c.name);
@@ -516,7 +516,7 @@ function draw(moved) {
   drawRisk();
 }
 
-// ---- charts ----
+// charts
 function showTip(svg, x, y, html) {
   const tip = svg.parentNode.querySelector('.tip');
   tip.innerHTML = html;
@@ -628,7 +628,7 @@ $('risk-chart').addEventListener('pointermove', e => {
 });
 $('risk-chart').addEventListener('pointerleave', () => { hideTip($('risk-chart')); $('risk-cross').setAttribute('visibility', 'hidden'); });
 
-// ---- findings ----
+// findings
 const pic = inner => `<svg viewBox="0 0 240 56" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${inner}</svg>`;
 const PICS = [
   pic(`<path d="M4 28H236" stroke="var(--edge)" stroke-width="2"/>${[88, 100, 108, 117, 124, 133, 142, 152].map(x => `<circle cx="${x}" cy="28" r="6.5" fill="var(--slate)"/>`).join('')}${[14, 226].map(x => `<circle cx="${x}" cy="28" r="6.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><path d="M${x - 11} 17l22 22m0-22l-22 22" stroke="var(--ink)" stroke-width="2.5"/>`).join('')}`),
@@ -653,7 +653,7 @@ $('tests-foot').textContent = `Average error on correct labels. With the corrupt
 
 const MODELS = [
   ['Median rate per mile', 'Simple baseline', 'Median rate per mile', ''],
-  ['LightGBM with quote_signal', 'Trusts the misleading column', 'LightGBM + quote_signal', ''],
+  ['LightGBM with quote_signal', 'Same settings, one more column', 'LightGBM + quote_signal', ''],
   ['LightGBM', 'Without quote_signal', 'LightGBM', ''],
   ['CatBoost', 'Without quote_signal', 'CatBoost', ''],
   ['Regression + LightGBM', 'No gain on average', 'Structural + LightGBM', ''],

@@ -5,8 +5,7 @@ Run from the project root:
     python eda/audit.py
 
 Prints every finding used in the report and writes three figures to
-eda/figures/. Nothing here is used to make predictions; it only documents
-why the modelling choices were made.
+eda/figures/. It is not used for predictions.
 """
 from __future__ import annotations
 
@@ -38,9 +37,7 @@ def section(title: str) -> None:
     print(f"\n{'=' * 78}\n{title}\n{'=' * 78}")
 
 
-# --------------------------------------------------------------------------
 # Loading and shared helpers
-# --------------------------------------------------------------------------
 def load() -> tuple[pd.DataFrame, pd.DataFrame]:
     train = pd.read_csv(DATA / "train_test.csv", parse_dates=["date"])
     valid = pd.read_csv(DATA / "validation.csv", parse_dates=["date"])
@@ -85,9 +82,6 @@ def spearman(a: pd.Series, b: pd.Series) -> float:
     return float(a.corr(b, method="spearman"))
 
 
-# --------------------------------------------------------------------------
-# 1. Data quality
-# --------------------------------------------------------------------------
 def audit_quality(train: pd.DataFrame, valid: pd.DataFrame) -> None:
     section("1. DATA QUALITY")
     for name, frame in (("train_test", train), ("validation", valid)):
@@ -117,9 +111,6 @@ def audit_quality(train: pd.DataFrame, valid: pd.DataFrame) -> None:
           f"spread evenly over the months {train.loc[outlier, 'date'].dt.month.value_counts().sort_index().tolist()}")
 
 
-# --------------------------------------------------------------------------
-# 2. How validation differs from training
-# --------------------------------------------------------------------------
 def audit_shift(train: pd.DataFrame, valid: pd.DataFrame) -> None:
     section("2. HOW VALIDATION DIFFERS FROM TRAINING")
     new_cities = sorted(set(valid["pickup"]) - set(train["pickup"]))
@@ -138,9 +129,6 @@ def audit_shift(train: pd.DataFrame, valid: pd.DataFrame) -> None:
     print(f"market_index is mostly a daily series: spread within a day {within:.3f}, between days {between:.3f}")
 
 
-# --------------------------------------------------------------------------
-# 3. quote_signal
-# --------------------------------------------------------------------------
 def quote_signal_by_month(train: pd.DataFrame, valid: pd.DataFrame) -> pd.DataFrame:
     """Correlation of quote_signal with an estimated rate per mile, for all twelve months.
 
@@ -196,9 +184,6 @@ def audit_quote_signal(train: pd.DataFrame, valid: pd.DataFrame) -> None:
     save(figure, "quote_signal_by_month.png")
 
 
-# --------------------------------------------------------------------------
-# 4. What moves the price level over time
-# --------------------------------------------------------------------------
 def audit_time_structure(train: pd.DataFrame, valid: pd.DataFrame) -> None:
     section("4. WHAT MOVES THE PRICE LEVEL OVER TIME")
     clean = train[~flag_label_outliers(train)].dropna(subset=["weight", "market_index"]).copy()
@@ -281,9 +266,6 @@ def audit_time_structure(train: pd.DataFrame, valid: pd.DataFrame) -> None:
     save(figure, "market_index_daily.png")
 
 
-# --------------------------------------------------------------------------
-# 5. Random split vs splitting by date
-# --------------------------------------------------------------------------
 def audit_split_choice(train: pd.DataFrame) -> None:
     section("5. A RANDOM SPLIT OVERSTATES ACCURACY")
     frame = add_basic_features(train)
@@ -311,9 +293,7 @@ def audit_split_choice(train: pd.DataFrame) -> None:
     print("  -> August is the only training month where quote_signal is noise, as it is in Nov-Dec.")
 
 
-# --------------------------------------------------------------------------
 # Figure helpers
-# --------------------------------------------------------------------------
 def style_axes(axis: plt.Axes) -> None:
     axis.grid(axis="y", color=GRID, linewidth=0.8)
     axis.set_axisbelow(True)

@@ -7,7 +7,7 @@ Reproduce with `python eda/audit.py`. The printed output is saved in
 
 | Issue | Training | Validation | Handling |
 |---|---|---|---|
-| Corrupted posted_rate (below 0.5x or above 2x similar loads) | 677 (1.4%) | unknown | Removed from training; backtests scored with and without them |
+| Corrupted posted_rate (below 0.5x or above 2x similar loads) | 677 (1.4%) | unknown | Removed from training. Backtests are scored with and without them |
 | Negative weight | 292 | 145 | Absolute value: the sizes match normal weights, so these are sign errors |
 | Missing weight | 300 (0.6%) | 165 (1.4%) | Filled with 31,500 lb (the median), plus a "was missing" flag |
 | Missing market_index | 374 (0.8%) | 249 (2.1%) | Filled with that day's average |
@@ -37,19 +37,19 @@ left out of the model.
 
 The logarithm of the rate is close to a sum of separate effects:
 
-1. **Distance** is by far the largest, followed by equipment. Flatbed costs about 7%
+1. Distance is by far the largest effect, followed by equipment. Flatbed costs about 7%
    more than Dry Van and Reefer about 12% more.
-2. **Weight** has a smaller, curved effect.
-3. **City.** Each city shifts the rate by -2.8% to +4.1%, equally for pickup and
-   delivery. Nearby cities are similar: Texas and the Gulf are high, the Northeast and
-   the Great Lakes are low.
-4. **Lane.** Each lane has its own offset of about 1%, stable over time.
-5. **market_index.** An increase of 0.10 adds about 1.2%. The index has a slow curve, a
+2. Weight has a smaller, curved effect.
+3. Each city shifts the rate by -2.8% to +4.1%, equally for pickup and delivery. Nearby
+   cities are similar: Texas and the Gulf are high, the Northeast and the Great Lakes
+   are low.
+4. Each lane has its own offset of about 1%, stable over time.
+5. An increase of 0.10 in market_index adds about 1.2%. The index has a slow curve, a
    weekly cycle and three sudden jumps (April 16, July 25 and October 3). At each jump
    prices moved about 1% more than the index alone explains.
-6. **Time.** Prices rise about 0.6% a month. They also climb through March, June and
-   September and drop back on the 1st of the next month. By month end the climb is about
-   3% for Dry Van, 5% for Reefer and 8% for Flatbed.
+6. Prices rise about 0.6% a month. They also climb through March, June and September
+   and drop back on the 1st of the next month. By month end the climb is about 3% for
+   Dry Van, 5% for Reefer and 8% for Flatbed.
 
 I found no separate holiday or day-of-week effect once the index is included.
 
