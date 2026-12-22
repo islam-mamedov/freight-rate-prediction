@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+catboost_info/
+
+# Spotter's assessment material is not republished here; see README for where to put it.
+/data/train_test.csv
+/data/validation.csv
+/data/validation_predictions_template.csv
+/Freight_Rate_ML_Assessment.pdf
